@@ -1,50 +1,74 @@
-# Dashboard Tour (`docs/dashboard_tour.md`)
+# Dashboard Tour
 
-Launch the dashboard locally with:
-```cmd
-streamlit run dashboard/app.py
-```
+Run it with `streamlit run dashboard/app.py` (after `python run_pipeline.py` has produced the artifacts).
+The dashboard only **reads** saved models and reports - it never retrains. Pages are grouped in the sidebar
+(Analytics, Prediction, Model, Business); the sidebar footer shows the active model, threshold, training date
+and whether the FastAPI service is online.
 
-Each of the 8 modular pages lives under `dashboard/views/` and reads only the precomputed artifacts in `models/` and `reports/`.
+## Analytics
 
-## 1. Overview (`dashboard/views/overview.py`)
-Displays headline KPIs (sessions analysed, conversion rate, held-out test ROC-AUC, PR-AUC, recall, and calibrated Brier score), explains why accuracy alone is misleading on 15.7% positive rate data, and compares all 11 models/baselines on 5x3 repeated CV alongside the Full vs Early-Session comparison.
+### 1. Overview
+Headline KPIs (sessions, conversion rate, recall, ROC-AUC, PR-AUC, Brier score), why accuracy is misleading at a
+15.7% conversion rate, a dot-plot ranking of all models by cross-validated PR-AUC (selected model in blue), the
+full vs early-session model comparison, and a five-step "how the system works" strip.
 
 ![Overview](screenshots/01_overview.png)
 
-## 2. Behaviour Analytics & Segments (`dashboard/views/segments.py`)
-Interactive filters for `Month`, `VisitorType`, `TrafficType`, and `Weekend`/`Weekday`, showing conversion rates, session conversion funnel, `ProductRelated` vs `ExitRates` scatter, `ExitRates` quintiles, and a live **segment calibration & predicted-vs-actual** plot on the held-out test set.
+### 2. Customer behaviour
+Filter by month, visitor type and weekday/weekend. Shows the conversion funnel (all sessions -> 10+ product
+pages -> revenue page -> purchase), a month x visitor-type conversion heatmap (cells with fewer than 30 sessions
+are hidden), conversion by browsing depth and by exit-rate fifth, a buyers-vs-non-buyers scatter, and a
+segment-level calibration check.
 
-![Behaviour analytics and segments](screenshots/02_segments.png)
+![Customer behaviour](screenshots/02_customer_behaviour.png)
 
-## 3. Live Prediction (`dashboard/views/live_predict.py`)
-Interactive session scorer with example-session loader (`Typical session`, `Example: likely buyer`, `Example: likely non-buyer`), input validation warnings, decision threshold slider, calibrated probability gauge, SHAP local bar chart, and **actionable counterfactual suggestions** ("What would change the outcome?").
+## Prediction
+
+### 3. Live prediction
+Pick a scenario (Typical visitor, Window shopper, Cart abandoner, Ready buyer) or edit the inputs, which are grouped
+into Browsing, Engagement quality and Visit context. The right panel updates instantly: a probability gauge with the
+decision threshold marked, a plain-English verdict, confidence, the early-session model's score for comparison,
+the SHAP "why this score" chart (blue raises, red lowers), and below it the smallest realistic change that would
+flip the decision (counterfactual).
 
 ![Live prediction](screenshots/03_live_prediction.png)
 
-## 4. Batch Scoring & Monitoring (`dashboard/views/batch_monitoring.py`)
-Two operational tabs:
-- **Batch scoring**: upload any CSV with the 17 raw session columns, validate schema, score all rows, preview ranked probabilities, and download `scored_sessions.csv`.
-- **Model monitoring (PSI drift)**: compute Population Stability Index across key behavioural features against `reports/background_sample.csv` and display automated drift alerts (`< 0.10` stable, `0.10-0.25` moderate, `>= 0.25` significant drift).
+### 4. Potential buyers
+Held-out sessions ranked by purchase probability with progress bars, a priority tag, a suggested next action
+(e.g. exit-intent offer, cart reminder) and the known actual outcome. KPIs show precision, recall and lift of the
+current list; the list downloads as CSV.
 
-![Batch scoring and monitoring](screenshots/04_batch_monitoring.png)
+![Potential buyers](screenshots/04_potential_buyers.png)
 
-## 5. Potential Buyers (`dashboard/views/batch_monitoring.py`)
-Filters the held-out test set by minimum calibrated probability to inspect flagged sessions, actual buyer hit rate, and share of total buyers captured.
+### 5. Batch scoring & drift
+Upload a CSV of raw sessions to score them all (sample input file provided) and download the result. The drift tab
+computes the Population Stability Index per feature against the training data, with 0.10 (watch) and 0.25
+(retrain) guide lines.
 
-![Potential buyers](screenshots/05_potential_buyers.png)
+![Batch scoring and drift monitoring](screenshots/05_batch_scoring_drift.png)
 
-## 6. Model Performance & Simulator (`dashboard/views/performance.py`)
-Displays the full comparison table, ROC/PR and calibration reliability figures, an interactive **Business Simulator** (sliders for order margin, intervention cost, and incremental nudge success rate) comparing optimal threshold profit against **Target everyone** and **Target no one**, plus `PageValues` ablation, cumulative gains/lift, threshold sensitivity heatmap, and session-progress simulation charts.
+## Model
 
-![Model performance and simulator](screenshots/06_performance_simulator.png)
+### 6. Performance & ROI
+Enter margin per order, cost per nudge and nudge success share; the simulator draws expected profit against the
+decision threshold, marks the best point, and compares it with nudging everyone. Tabs hold the ROC/PR curves,
+confusion matrix, calibration, lift and gains, threshold sensitivity and the session-progress simulation; tables
+show the selected model's metrics at three thresholds, the PageValues leakage check, and all 12 models.
 
-## 7. Explainability (`dashboard/views/explainability.py`)
-Shows permutation importance, SHAP beeswarm, SHAP bar, top-5 SHAP dependence plots, top-pair SHAP interaction plot, worked local TP/TN/FP/FN explanations with plain-English summaries, LIME vs SHAP rank agreement & multi-seed stability, and the embedded `MODEL_CARD.md`.
+![Performance and ROI](screenshots/06_performance_roi.png)
+
+### 7. Explainability
+Global importance from SHAP and from permutation side by side, one explained example of each outcome
+(correct buyer, correct non-buyer, false alarm, missed buyer), the SHAP beeswarm/dependence/interaction plots and a
+LIME example, trust metrics (SHAP-permutation agreement, LIME stability, LIME-SHAP agreement), and the model card.
 
 ![Explainability](screenshots/07_explainability.png)
 
-## 8. Business Insights (`dashboard/views/insights.py`)
-Dynamically computes conversion numbers from the dataset and pipeline outputs to summarize actionable marketing, funnel, seasonality, and dual-stage deployment recommendations.
+## Business
 
-![Business insights](screenshots/08_business_insights.png)
+### 8. Insights & actions
+Six insight cards computed live from the data - revenue-page gate, browsing depth, exit rate, seasonality,
+new vs returning visitors, and top-15% targeting - each with a recommended action, plus the two-stage
+(early-session -> full model) scoring plan.
+
+![Insights and actions](screenshots/08_insights_actions.png)

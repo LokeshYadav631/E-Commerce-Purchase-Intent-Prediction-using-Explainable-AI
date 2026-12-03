@@ -1,4 +1,5 @@
 """Step 4 - behavioural feature engineering and CV ablation (runs inside the sklearn Pipeline)."""
+
 import logging
 from typing import Tuple
 
@@ -113,15 +114,36 @@ def run_feature_ablation(Xtr: pd.DataFrame, ytr: pd.Series) -> pd.DataFrame:
 
     experiments = [
         ("Original baseline (all raw + Phase0 eng)", base_drop, True, "none", False, "reference"),
-        ("Drop ratios", base_drop + ("AvgTimePerPage", "ProductPageShare", "ProductTimeShare", "AvgTimePerProductPage"), True, "none", False, "ablation"),
-        ("Drop totals + ExitBounceGap", base_drop + ("TotalPages", "TotalDuration", "ExitBounceGap"), True, "none", False, "ablation"),
+        (
+            "Drop ratios",
+            base_drop + ("AvgTimePerPage", "ProductPageShare", "ProductTimeShare", "AvgTimePerProductPage"),
+            True,
+            "none",
+            False,
+            "ablation",
+        ),
+        (
+            "Drop totals + ExitBounceGap",
+            base_drop + ("TotalPages", "TotalDuration", "ExitBounceGap"),
+            True,
+            "none",
+            False,
+            "ablation",
+        ),
         ("Drop binary flags", base_drop + ("HasPageValue", "IsReturning"), True, "none", False, "ablation"),
         ("Drop all engineered features", tuple(config.ENGINEERED_COLS), True, "none", False, "ablation"),
         ("Drop log1p transform", base_drop, False, "none", False, "ablation"),
         ("Drop Weekend + SpecialDay", base_drop + config.LOW_VALUE_COLS, True, "none", False, "keep (pruned noise)"),
         ("Add interactions only", config.LOW_VALUE_COLS, True, "none", False, "keep (adopted)"),
         ("Add depth bins (to baseline)", base_drop + config.LOW_VALUE_COLS, True, "bins", False, "reject (negligible)"),
-        ("Add cyclical month (to baseline)", base_drop + config.LOW_VALUE_COLS, True, "cyclical_month", False, "reject (negligible)"),
+        (
+            "Add cyclical month (to baseline)",
+            base_drop + config.LOW_VALUE_COLS,
+            True,
+            "cyclical_month",
+            False,
+            "reject (negligible)",
+        ),
         ("Add fold TE+FE (TrafficType, Region)", base_drop + config.LOW_VALUE_COLS, True, "none", True, "reject (hurts XGB CV)"),
         ("Final selected (Drop Wk+SD + interactions)", config.LOW_VALUE_COLS, True, "none", False, "selected"),
     ]
@@ -140,44 +162,88 @@ def run_feature_ablation(Xtr: pd.DataFrame, ytr: pd.Series) -> pd.DataFrame:
             log_cols = []
         transformers = []
         if log_cols:
-            transformers.append(("log", Pipeline([
-                ("impute", SimpleImputer(strategy="median")),
-                ("log1p", FunctionTransformer(safe_log1p, feature_names_out="one-to-one")),
-                ("scale", StandardScaler()),
-            ]), log_cols))
+            transformers.append(
+                (
+                    "log",
+                    Pipeline(
+                        [
+                            ("impute", SimpleImputer(strategy="median")),
+                            ("log1p", FunctionTransformer(safe_log1p, feature_names_out="one-to-one")),
+                            ("scale", StandardScaler()),
+                        ]
+                    ),
+                    log_cols,
+                )
+            )
         if plain:
-            transformers.append(("num", Pipeline([
-                ("impute", SimpleImputer(strategy="median")),
-                ("scale", StandardScaler()),
-            ]), plain))
+            transformers.append(
+                (
+                    "num",
+                    Pipeline(
+                        [
+                            ("impute", SimpleImputer(strategy="median")),
+                            ("scale", StandardScaler()),
+                        ]
+                    ),
+                    plain,
+                )
+            )
         if cats:
-            transformers.append(("cat", Pipeline([
-                ("impute", SimpleImputer(strategy="most_frequent")),
-                ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-            ]), cats))
+            transformers.append(
+                (
+                    "cat",
+                    Pipeline(
+                        [
+                            ("impute", SimpleImputer(strategy="most_frequent")),
+                            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+                        ]
+                    ),
+                    cats,
+                )
+            )
         if use_fenc:
             transformers.append(("fenc", FoldCatEncoder(), ["TrafficType", "Region"]))
         prep = ColumnTransformer(transformers, sparse_threshold=0, verbose_feature_names_out=False)
 
         xgb = XGBClassifier(
-            n_estimators=300, learning_rate=0.05, max_depth=4, subsample=0.8,
-            colsample_bytree=0.8, scale_pos_weight=spw, eval_metric="logloss",
-            n_jobs=-1, random_state=config.RANDOM_STATE,
+            n_estimators=300,
+            learning_rate=0.05,
+            max_depth=4,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            scale_pos_weight=spw,
+            eval_metric="logloss",
+            n_jobs=-1,
+            random_state=config.RANDOM_STATE,
         )
         lr = LogisticRegression(max_iter=3000, class_weight="balanced", C=0.5)
-        p_xgb = Pipeline([("features", FunctionTransformer(add_features, kw_args={"include_experimental": exp_mode}, validate=False)), ("prep", prep), ("clf", xgb)])
-        p_lr = Pipeline([("features", FunctionTransformer(add_features, kw_args={"include_experimental": exp_mode}, validate=False)), ("prep", prep), ("clf", lr)])
+        p_xgb = Pipeline(
+            [
+                ("features", FunctionTransformer(add_features, kw_args={"include_experimental": exp_mode}, validate=False)),
+                ("prep", prep),
+                ("clf", xgb),
+            ]
+        )
+        p_lr = Pipeline(
+            [
+                ("features", FunctionTransformer(add_features, kw_args={"include_experimental": exp_mode}, validate=False)),
+                ("prep", prep),
+                ("clf", lr),
+            ]
+        )
 
         r_xgb = cross_validate(p_xgb, Xtr, ytr, cv=cv, scoring={"pr": "average_precision", "roc": "roc_auc"})
         r_lr = cross_validate(p_lr, Xtr, ytr, cv=cv, scoring={"pr": "average_precision", "roc": "roc_auc"})
-        rows.append({
-            "experiment": label,
-            "xgb_cv_pr_auc": float(r_xgb["test_pr"].mean()),
-            "xgb_cv_roc_auc": float(r_xgb["test_roc"].mean()),
-            "lr_cv_pr_auc": float(r_lr["test_pr"].mean()),
-            "lr_cv_roc_auc": float(r_lr["test_roc"].mean()),
-            "decision": decision,
-        })
+        rows.append(
+            {
+                "experiment": label,
+                "xgb_cv_pr_auc": float(r_xgb["test_pr"].mean()),
+                "xgb_cv_roc_auc": float(r_xgb["test_roc"].mean()),
+                "lr_cv_pr_auc": float(r_lr["test_pr"].mean()),
+                "lr_cv_roc_auc": float(r_lr["test_roc"].mean()),
+                "decision": decision,
+            }
+        )
 
     abl_df = pd.DataFrame(rows)
     base_xgb = float(abl_df.loc[0, "xgb_cv_pr_auc"])

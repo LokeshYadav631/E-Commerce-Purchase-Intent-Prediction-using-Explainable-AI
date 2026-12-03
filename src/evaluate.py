@@ -1,10 +1,12 @@
 """Phase 4 - Deep evaluation: bootstrap CIs, lift/gains, precision@k, threshold sensitivity,
 early-session comparison, session-progress simulation, segment analysis, and error analysis."""
+
 import json
 import logging
 
 import joblib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -59,12 +61,14 @@ def _bootstrap_ci(y_true, y_prob, th: float, n_boot: int = 1000, seed: int = con
     rows = []
     for k, val in point.items():
         arr = np.asarray(boots[k])
-        rows.append({
-            "metric": k,
-            "estimate": float(val),
-            "ci_low_95": float(np.percentile(arr, 2.5)),
-            "ci_high_95": float(np.percentile(arr, 97.5)),
-        })
+        rows.append(
+            {
+                "metric": k,
+                "estimate": float(val),
+                "ci_low_95": float(np.percentile(arr, 2.5)),
+                "ci_high_95": float(np.percentile(arr, 97.5)),
+            }
+        )
     return rows
 
 
@@ -79,15 +83,17 @@ def _precision_at_k(y_true, proba_full, proba_early) -> pd.DataFrame:
             top = df.sort_values(col, ascending=False).head(k_n)
             prec = float(top["y"].mean())
             rec = float(top["y"].sum() / total_pos)
-            rows.append({
-                "model": model_label,
-                "top_k_pct": k_pct,
-                "n_sessions": k_n,
-                "buyers_found": int(top["y"].sum()),
-                "precision_at_k": round(prec, 4),
-                "recall_captured": round(rec, 4),
-                "lift": round(prec / base_rate, 3) if base_rate > 0 else 0.0,
-            })
+            rows.append(
+                {
+                    "model": model_label,
+                    "top_k_pct": k_pct,
+                    "n_sessions": k_n,
+                    "buyers_found": int(top["y"].sum()),
+                    "precision_at_k": round(prec, 4),
+                    "recall_captured": round(rec, 4),
+                    "lift": round(prec / base_rate, 3) if base_rate > 0 else 0.0,
+                }
+            )
     res = pd.DataFrame(rows)
     res.to_csv(config.REPORT_DIR / "precision_at_k.csv", index=False)
 
@@ -96,7 +102,7 @@ def _precision_at_k(y_true, proba_full, proba_early) -> pd.DataFrame:
     fracs = np.linspace(0.02, 1.0, 50)
     for model_label, col, color in [("Full Model", "full", "#16a34a"), ("Early-Session Model", "early", "#ea580c")]:
         ranked = df.sort_values(col, ascending=False)["y"].values
-        gains = [ranked[:max(1, int(round(f * len(ranked))))].sum() / total_pos for f in fracs]
+        gains = [ranked[: max(1, int(round(f * len(ranked))))].sum() / total_pos for f in fracs]
         lifts = [(g / f) for g, f in zip(gains, fracs)]
         ax[0].plot(fracs * 100, np.asarray(gains) * 100, label=model_label, color=color, lw=2)
         ax[1].plot(fracs * 100, lifts, label=model_label, color=color, lw=2)
@@ -120,16 +126,18 @@ def _threshold_sensitivity(y_oof, p_oof, y_test, p_test) -> pd.DataFrame:
                 th = best_threshold(y_oof, p_oof, value=value, cost=cost, success=succ)
                 c_test = profit_curve(y_test, p_test, value=value, cost=cost, success=succ, grid=np.array([th]))
                 row = c_test.iloc[0]
-                rows.append({
-                    "margin": value,
-                    "cost": cost,
-                    "success_rate": succ,
-                    "optimal_threshold_oof": round(th, 2),
-                    "test_profit": round(float(row["profit"]), 2),
-                    "test_targeted": int(row["targeted"]),
-                    "test_precision": round(float(row["precision"]), 4),
-                    "test_recall": round(float(row["recall"]), 4),
-                })
+                rows.append(
+                    {
+                        "margin": value,
+                        "cost": cost,
+                        "success_rate": succ,
+                        "optimal_threshold_oof": round(th, 2),
+                        "test_profit": round(float(row["profit"]), 2),
+                        "test_targeted": int(row["targeted"]),
+                        "test_precision": round(float(row["precision"]), 4),
+                        "test_recall": round(float(row["recall"]), 4),
+                    }
+                )
     sens_df = pd.DataFrame(rows)
     sens_df.to_csv(config.REPORT_DIR / "threshold_sensitivity.csv", index=False)
 
@@ -168,14 +176,16 @@ def _session_progress_sim(full_pipe, early_pipe, scored_df: pd.DataFrame) -> pd.
         p_full = full_pipe.predict_proba(X_sim)[:, 1]
         p_early = early_pipe.predict_proba(X_sim)[:, 1]
         for label, p in [("Full Model (with PageValues)", p_full), ("Early-Session Model (no PageValues)", p_early)]:
-            rows.append({
-                "progress_pct": int(pct * 100),
-                "pagevalues_available": pct > 0.50,
-                "model": label,
-                "roc_auc": round(float(roc_auc_score(y_true, p)), 4),
-                "pr_auc": round(float(average_precision_score(y_true, p)), 4),
-                "brier": round(float(brier_score_loss(y_true, p)), 4),
-            })
+            rows.append(
+                {
+                    "progress_pct": int(pct * 100),
+                    "pagevalues_available": pct > 0.50,
+                    "model": label,
+                    "roc_auc": round(float(roc_auc_score(y_true, p)), 4),
+                    "pr_auc": round(float(average_precision_score(y_true, p)), 4),
+                    "brier": round(float(brier_score_loss(y_true, p)), 4),
+                }
+            )
 
     sim_df = pd.DataFrame(rows)
     sim_df.to_csv(config.REPORT_DIR / "session_progress_sim.csv", index=False)
@@ -212,20 +222,22 @@ def _segment_analysis(scored_df: pd.DataFrame, th: float) -> pd.DataFrame:
             pred = (yp >= th).astype(int)
             pr_auc = float(average_precision_score(yt, yp))
             rec = float(recall_score(yt, pred, zero_division=0))
-            rows.append({
-                "segment_col": col,
-                "segment_val": str(val),
-                "n_sessions": n,
-                "positives": pos,
-                "conversion_rate": round(pos / n, 4),
-                "pr_auc": round(pr_auc, 4),
-                "roc_auc": round(float(roc_auc_score(yt, yp)), 4),
-                "precision": round(float(precision_score(yt, pred, zero_division=0)), 4),
-                "recall": round(rec, 4),
-                "f1": round(float(f1_score(yt, pred, zero_division=0)), 4),
-                "brier": round(float(brier_score_loss(yt, yp)), 4),
-                "flagged_low_perf": bool(pr_auc < overall_pr - 0.08 or rec < overall_rec - 0.10),
-            })
+            rows.append(
+                {
+                    "segment_col": col,
+                    "segment_val": str(val),
+                    "n_sessions": n,
+                    "positives": pos,
+                    "conversion_rate": round(pos / n, 4),
+                    "pr_auc": round(pr_auc, 4),
+                    "roc_auc": round(float(roc_auc_score(yt, yp)), 4),
+                    "precision": round(float(precision_score(yt, pred, zero_division=0)), 4),
+                    "recall": round(rec, 4),
+                    "f1": round(float(f1_score(yt, pred, zero_division=0)), 4),
+                    "brier": round(float(brier_score_loss(yt, yp)), 4),
+                    "flagged_low_perf": bool(pr_auc < overall_pr - 0.08 or rec < overall_rec - 0.10),
+                }
+            )
     seg_df = pd.DataFrame(rows).sort_values(["segment_col", "pr_auc"], ascending=[True, True]).reset_index(drop=True)
     seg_df.to_csv(config.REPORT_DIR / "segment_performance.csv", index=False)
 
@@ -258,8 +270,12 @@ def _error_analysis(scored_df: pd.DataFrame, th: float) -> dict:
         "tn_mean_profile": tn[summary_cols].mean().round(3).to_dict() if len(tn) else {},
         "fn_mean_profile": fn[summary_cols].mean().round(3).to_dict() if len(fn) else {},
         "tp_mean_profile": tp[summary_cols].mean().round(3).to_dict() if len(tp) else {},
-        "top_10_confident_false_positives": fp.head(10)[config.RAW_FEATURE_COLS[:10] + ["Month", "VisitorType", "proba"]].round(4).to_dict("records"),
-        "top_10_confident_false_negatives": fn.head(10)[config.RAW_FEATURE_COLS[:10] + ["Month", "VisitorType", "proba"]].round(4).to_dict("records"),
+        "top_10_confident_false_positives": fp.head(10)[config.RAW_FEATURE_COLS[:10] + ["Month", "VisitorType", "proba"]]
+        .round(4)
+        .to_dict("records"),
+        "top_10_confident_false_negatives": fn.head(10)[config.RAW_FEATURE_COLS[:10] + ["Month", "VisitorType", "proba"]]
+        .round(4)
+        .to_dict("records"),
     }
     (config.REPORT_DIR / "error_analysis.json").write_text(json.dumps(out, indent=2, default=str))
     return out
@@ -295,21 +311,26 @@ def run_evaluation() -> dict:
 
     # 4. Early-session vs full model comparison table
     early_comp = []
-    for label, p, th in [("Full Model (with PageValues)", p_full, th_full), ("Early-Session Model (no PageValues)", p_early, th_early)]:
+    for label, p, th in [
+        ("Full Model (with PageValues)", p_full, th_full),
+        ("Early-Session Model (no PageValues)", p_early, th_early),
+    ]:
         pred = (p >= th).astype(int)
         c_row = profit_curve(y_test, p, grid=np.array([th])).iloc[0]
-        early_comp.append({
-            "model": label,
-            "threshold_profit": round(th, 2),
-            "roc_auc": round(float(roc_auc_score(y_test, p)), 4),
-            "pr_auc": round(float(average_precision_score(y_test, p)), 4),
-            "brier": round(float(brier_score_loss(y_test, p)), 4),
-            "log_loss": round(float(log_loss(y_test, np.clip(p, 1e-7, 1 - 1e-7))), 4),
-            "precision_at_th": round(float(precision_score(y_test, pred, zero_division=0)), 4),
-            "recall_at_th": round(float(recall_score(y_test, pred)), 4),
-            "f1_at_th": round(float(f1_score(y_test, pred)), 4),
-            "test_profit": round(float(c_row["profit"]), 2),
-        })
+        early_comp.append(
+            {
+                "model": label,
+                "threshold_profit": round(th, 2),
+                "roc_auc": round(float(roc_auc_score(y_test, p)), 4),
+                "pr_auc": round(float(average_precision_score(y_test, p)), 4),
+                "brier": round(float(brier_score_loss(y_test, p)), 4),
+                "log_loss": round(float(log_loss(y_test, np.clip(p, 1e-7, 1 - 1e-7))), 4),
+                "precision_at_th": round(float(precision_score(y_test, pred, zero_division=0)), 4),
+                "recall_at_th": round(float(recall_score(y_test, pred)), 4),
+                "f1_at_th": round(float(f1_score(y_test, pred)), 4),
+                "test_profit": round(float(c_row["profit"]), 2),
+            }
+        )
     pd.DataFrame(early_comp).to_csv(config.REPORT_DIR / "early_session_comparison.csv", index=False)
 
     # 5. Session-progress simulation
@@ -322,5 +343,11 @@ def run_evaluation() -> dict:
     err = _error_analysis(scored, th_full)
 
     logger.info("Phase 4 evaluation complete: CI, lift/gains, sensitivity, early-session, progress sim, segments, errors saved")
-    return {"n_ci_rows": len(ci_df), "n_segments": len(seg_df), "error_counts": err["counts"],
-            "n_sensitivity": len(sens_df), "n_pk": len(pk_df), "n_sim": len(sim_df)}
+    return {
+        "n_ci_rows": len(ci_df),
+        "n_segments": len(seg_df),
+        "error_counts": err["counts"],
+        "n_sensitivity": len(sens_df),
+        "n_pk": len(pk_df),
+        "n_sim": len(sim_df),
+    }

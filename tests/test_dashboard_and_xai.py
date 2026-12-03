@@ -44,3 +44,13 @@ def test_dashboard_psi_calculation_and_validation():
     assert ok and not missing
     ok2, missing2 = validate_batch_df(ref[["PageValues"]])
     assert not ok2 and len(missing2) > 0
+
+
+def test_dashboard_main_page_renders_without_errors():
+    """Smoke test: the Streamlit app loads the saved artifacts and renders the default page cleanly."""
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "dashboard" / "app.py"), default_timeout=180)
+    at.run()
+    assert not at.exception
+    assert len(at.metric) >= 6

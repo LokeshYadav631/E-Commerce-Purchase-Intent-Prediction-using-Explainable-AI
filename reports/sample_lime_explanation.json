@@ -3,11 +3,11 @@
   "rules": [
     {
       "rule": "PageValueXProducts > 265.86",
-      "weight": 0.1138
+      "weight": 0.1135
     },
     {
       "rule": "ValuePerExit > 241.42",
-      "weight": 0.0918
+      "weight": 0.0916
     },
     {
       "rule": "PageValues > 12.61",
@@ -15,23 +15,23 @@
     },
     {
       "rule": "0.00 < HasPageValue <= 1.00",
-      "weight": 0.0555
+      "weight": 0.0552
+    },
+    {
+      "rule": "TrafficType=4",
+      "weight": 0.0166
     },
     {
       "rule": "ProductRelated > 25.00",
-      "weight": 0.0109
+      "weight": 0.011
     },
     {
       "rule": "ProductRelated_Duration > 916.52",
-      "weight": 0.0073
+      "weight": 0.0075
     },
     {
       "rule": "TotalPages > 28.00",
-      "weight": 0.0072
-    },
-    {
-      "rule": "TrafficType=7",
-      "weight": 0.0057
+      "weight": 0.0073
     }
   ]
 }

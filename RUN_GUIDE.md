@@ -11,7 +11,7 @@ pip install -r requirements.txt -r requirements-dev.txt
 ```
 
 ## 2. Run the Full ML Pipeline
-Rebuilds EDA, data quality audit, statistical tests, feature ablation, Optuna tuning, 5x3 CV comparison, calibration, evaluation CIs/simulations, SHAP/LIME/counterfactual artifacts, and logs the run to `reports\experiment_runs.jsonl`:
+Rebuilds EDA, data quality audit, statistical tests, feature ablation, Optuna tuning, 5x3 CV comparison, calibration, evaluation CIs/simulations, SHAP/LIME/counterfactual artifacts, and logs the run to MLflow (`mlflow.db`, registered model `PurchaseIntentModel`) and `reports\experiment_runs.jsonl`:
 ```cmd
 python run_pipeline.py
 ```
@@ -26,7 +26,14 @@ python scripts\check_numbers.py
 ```cmd
 python -m pytest -q tests
 python -m ruff check src api dashboard tests run_pipeline.py
+python -m black --check src api dashboard tests run_pipeline.py
 ```
+
+### View MLflow runs
+```cmd
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+Then open http://127.0.0.1:5000 (experiment `purchase-intent-xai`, model registry tab shows `PurchaseIntentModel`).
 Or run pipeline + tests + lint in a single command:
 ```cmd
 scripts\run_all.bat

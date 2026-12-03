@@ -128,10 +128,10 @@
   },
   "n_train": 9600,
   "n_test": 2400,
-  "training_date": "2026-12-03T19:54:34.052561+00:00",
+  "training_date": "2026-12-03T20:40:56.377795+00:00",
   "data_hash": "14acae89e75a470013069940ff1be1ffbd64617284f92ce1f22202491299181b",
   "library_versions": {
-    "python": "3.13.3",
+    "python": "3.13.18",
     "numpy": "2.5.4",
     "pandas": "3.1.0",
     "scikit-learn": "1.9.1",

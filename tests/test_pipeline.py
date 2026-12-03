@@ -47,8 +47,14 @@ def test_features_no_nan_and_ids_are_categories():
 
 def test_features_zero_pages_and_zero_duration_edge_case():
     df = clean_data(load_data()).head(5).drop(columns=[config.TARGET]).copy()
-    for c in ("Administrative", "Informational", "ProductRelated",
-              "Administrative_Duration", "Informational_Duration", "ProductRelated_Duration"):
+    for c in (
+        "Administrative",
+        "Informational",
+        "ProductRelated",
+        "Administrative_Duration",
+        "Informational_Duration",
+        "ProductRelated_Duration",
+    ):
         df[c] = 0
     out = add_features(df)
     assert (out["TotalPages"] == 0).all()
@@ -118,6 +124,7 @@ def test_best_threshold_handles_all_negative():
 
 def test_saved_model_predicts_probability():
     from src.predict import PurchaseIntentModel
+
     m = PurchaseIntentModel()
     res = m.predict(m.meta["baseline_session"])
     assert 0.0 <= res["probability"] <= 1.0 and len(res["contributions"]) > 0
@@ -125,6 +132,7 @@ def test_saved_model_predicts_probability():
 
 def test_saved_model_batch_and_roundtrip(tmp_path):
     from src.predict import PurchaseIntentModel
+
     m = PurchaseIntentModel()
     df = clean_data(load_data()).head(10).drop(columns=[config.TARGET])
     out = m.predict_batch(df)
@@ -148,10 +156,13 @@ def test_pipeline_smoke_500_rows(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "REPORT_DIR", tmp_path / "reports")
     monkeypatch.setattr(config, "FIG_DIR", tmp_path / "reports" / "figures")
     df = clean_data(load_data())
-    sample = pd.concat([
-        df[df[config.TARGET] == 0].sample(250, random_state=42),
-        df[df[config.TARGET] == 1].sample(250, random_state=42),
-    ], ignore_index=True)
+    sample = pd.concat(
+        [
+            df[df[config.TARGET] == 0].sample(250, random_state=42),
+            df[df[config.TARGET] == 1].sample(250, random_state=42),
+        ],
+        ignore_index=True,
+    )
     meta = run_training(sample)
     assert (tmp_path / "models" / "best_model.joblib").exists()
     assert (tmp_path / "models" / "early_session_model.joblib").exists()

@@ -1,9 +1,11 @@
 """Step 3 - exploratory data analysis, data quality, statistical tests, VIF, and temporal analysis."""
+
 import json
 import logging
 from typing import Optional
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -72,17 +74,17 @@ def build_data_quality_report(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] =
     for col in config.CATEGORICAL_COLS + ["Weekend"]:
         vc = df[col].astype(str).value_counts()
         shares = (vc / len(df)).round(4)
-        cat_freq[col] = {
-            str(k): {"count": int(vc[k]), "share": float(shares[k])} for k in vc.index
-        }
+        cat_freq[col] = {str(k): {"count": int(vc[k]), "share": float(shares[k])} for k in vc.index}
         for k in vc.index:
             if vc[k] / len(df) < 0.01:
-                rare.append({
-                    "column": col,
-                    "category": str(k),
-                    "count": int(vc[k]),
-                    "pct": round(100.0 * int(vc[k]) / len(df), 3),
-                })
+                rare.append(
+                    {
+                        "column": col,
+                        "category": str(k),
+                        "count": int(vc[k]),
+                        "pct": round(100.0 * int(vc[k]) / len(df), 3),
+                    }
+                )
 
     report = {
         "n_rows_raw": n_raw,
@@ -111,16 +113,18 @@ def run_statistical_tests(df: pd.DataFrame) -> pd.DataFrame:
         n = int(ct.values.sum())
         k = min(ct.shape) - 1
         cramers_v = float(np.sqrt(chi2 / (n * k))) if (n > 0 and k > 0) else 0.0
-        rows.append({
-            "feature": col,
-            "feature_type": "categorical",
-            "test": "Chi-square",
-            "statistic": float(chi2),
-            "dof": int(dof),
-            "p_value": float(pval),
-            "effect_metric": "Cramer's V",
-            "effect_size": cramers_v,
-        })
+        rows.append(
+            {
+                "feature": col,
+                "feature_type": "categorical",
+                "test": "Chi-square",
+                "statistic": float(chi2),
+                "dof": int(dof),
+                "p_value": float(pval),
+                "effect_metric": "Cramer's V",
+                "effect_size": cramers_v,
+            }
+        )
 
     buy_mask = df[t] == 1
     n1 = int(buy_mask.sum())
@@ -130,16 +134,18 @@ def run_statistical_tests(df: pd.DataFrame) -> pd.DataFrame:
         g0 = df.loc[~buy_mask, col].astype(float).values
         u_stat, pval = stats.mannwhitneyu(g1, g0, alternative="two-sided")
         rank_biserial = float((2.0 * u_stat) / (n1 * n0) - 1.0)
-        rows.append({
-            "feature": col,
-            "feature_type": "numeric",
-            "test": "Mann-Whitney U",
-            "statistic": float(u_stat),
-            "dof": np.nan,
-            "p_value": float(pval),
-            "effect_metric": "Rank-biserial r",
-            "effect_size": rank_biserial,
-        })
+        rows.append(
+            {
+                "feature": col,
+                "feature_type": "numeric",
+                "test": "Mann-Whitney U",
+                "statistic": float(u_stat),
+                "dof": np.nan,
+                "p_value": float(pval),
+                "effect_metric": "Rank-biserial r",
+                "effect_size": rank_biserial,
+            }
+        )
 
     res = pd.DataFrame(rows)
     res["p_adj_fdr"] = stats.false_discovery_control(res["p_value"].values, method="bh")
@@ -159,8 +165,9 @@ def analyze_pagevalues(df: pd.DataFrame) -> dict:
         "pagevalues_gt_0": {"no_buy": int(ct.loc[False, 0]), "buy": int(ct.loc[False, 1])},
     }
 
-    bins = pd.cut(pv, [-0.001, 0.0, 5.0, 15.0, 30.0, 60.0, 10000.0],
-                  labels=["0", "(0, 5]", "(5, 15]", "(15, 30]", "(30, 60]", "> 60"])
+    bins = pd.cut(
+        pv, [-0.001, 0.0, 5.0, 15.0, 30.0, 60.0, 10000.0], labels=["0", "(0, 5]", "(5, 15]", "(15, 30]", "(30, 60]", "> 60"]
+    )
     bin_tbl = df.groupby(bins, observed=True)[t].agg(sessions="size", buyers="sum", conversion_rate="mean").reset_index()
     bin_tbl["PageValues_bin"] = bin_tbl["PageValues"].astype(str)
 
@@ -202,8 +209,16 @@ def analyze_pagevalues(df: pd.DataFrame) -> dict:
         ax[0].text(idx, row["conversion_rate"] + 0.015, f"n={int(row['sessions'])}", ha="center", fontsize=8)
 
     pos_df = df[pv > 0].assign(Outcome=df.loc[pv > 0, t].map({0: "No purchase", 1: "Purchase"}))
-    sns.histplot(data=pos_df, x=np.log1p(pos_df["PageValues"]), hue="Outcome", bins=30,
-                 stat="density", common_norm=False, palette={"No purchase": "#94a3b8", "Purchase": "#16a34a"}, ax=ax[1])
+    sns.histplot(
+        data=pos_df,
+        x=np.log1p(pos_df["PageValues"]),
+        hue="Outcome",
+        bins=30,
+        stat="density",
+        common_norm=False,
+        palette={"No purchase": "#94a3b8", "Purchase": "#16a34a"},
+        ax=ax[1],
+    )
     ax[1].set_title("log1p(PageValues) distribution when PageValues > 0")
     ax[1].set_xlabel("log1p(PageValues)")
     _save("eda_08_pagevalues_investigation.png")
@@ -234,23 +249,27 @@ def analyze_multicollinearity(df: pd.DataFrame) -> dict:
     vifs = []
     for col in all_cols:
         val = combined_vifs[col]
-        vifs.append({
-            "feature": col,
-            "source": "engineered" if col in config.ENGINEERED_COLS else "raw",
-            "vif_raw_only": round(raw_vifs[col], 3) if col in raw_vifs else np.nan,
-            "vif_with_engineered": round(val, 3),
-            "high_collinearity_gt_10": bool(val > 10.0),
-            "note": "",
-        })
+        vifs.append(
+            {
+                "feature": col,
+                "source": "engineered" if col in config.ENGINEERED_COLS else "raw",
+                "vif_raw_only": round(raw_vifs[col], 3) if col in raw_vifs else np.nan,
+                "vif_with_engineered": round(val, 3),
+                "high_collinearity_gt_10": bool(val > 10.0),
+                "note": "",
+            }
+        )
     for col, expr in exact_linear.items():
-        vifs.append({
-            "feature": col,
-            "source": "engineered",
-            "vif_raw_only": np.nan,
-            "vif_with_engineered": np.inf,
-            "high_collinearity_gt_10": True,
-            "note": f"Exact linear combination ({expr})",
-        })
+        vifs.append(
+            {
+                "feature": col,
+                "source": "engineered",
+                "vif_raw_only": np.nan,
+                "vif_with_engineered": np.inf,
+                "high_collinearity_gt_10": True,
+                "note": f"Exact linear combination ({expr})",
+            }
+        )
 
     vif_df = pd.DataFrame(vifs).sort_values("vif_with_engineered", ascending=False).reset_index(drop=True)
     vif_df.to_csv(config.REPORT_DIR / "multicollinearity_vif.csv", index=False)
@@ -296,17 +315,19 @@ def analyze_temporal_month(df: pd.DataFrame) -> dict:
         n = int(len(sub))
         k = int(sub[t].sum())
         lo, hi = _wilson_ci(k, n)
-        rows.append({
-            "month": m,
-            "sessions": n,
-            "session_share": round(n / len(df), 4),
-            "buyers": k,
-            "conversion_rate": round(k / n, 4) if n else 0.0,
-            "ci_low_95": round(lo, 4),
-            "ci_high_95": round(hi, 4),
-            "mean_pagevalues": round(float(sub["PageValues"].mean()), 3),
-            "mean_product_pages": round(float(sub["ProductRelated"].mean()), 2),
-        })
+        rows.append(
+            {
+                "month": m,
+                "sessions": n,
+                "session_share": round(n / len(df), 4),
+                "buyers": k,
+                "conversion_rate": round(k / n, 4) if n else 0.0,
+                "ci_low_95": round(lo, 4),
+                "ci_high_95": round(hi, 4),
+                "mean_pagevalues": round(float(sub["PageValues"].mean()), 3),
+                "mean_product_pages": round(float(sub["ProductRelated"].mean()), 2),
+            }
+        )
     tbl = pd.DataFrame(rows)
     tbl.to_csv(config.REPORT_DIR / "eda_temporal_month.csv", index=False)
 
@@ -315,7 +336,9 @@ def analyze_temporal_month(df: pd.DataFrame) -> dict:
     ax1.set_ylabel("Session volume", color="#475569")
     ax2 = ax1.twinx()
     yerr = np.vstack([tbl["conversion_rate"] - tbl["ci_low_95"], tbl["ci_high_95"] - tbl["conversion_rate"]])
-    ax2.errorbar(tbl["month"], tbl["conversion_rate"], yerr=yerr, fmt="-o", color="#2563eb", capsize=4, label="Conversion rate (95% CI)")
+    ax2.errorbar(
+        tbl["month"], tbl["conversion_rate"], yerr=yerr, fmt="-o", color="#2563eb", capsize=4, label="Conversion rate (95% CI)"
+    )
     ax2.set_ylabel("Conversion rate", color="#2563eb")
     ax1.set_title("Monthly session volume and conversion rate (95% Wilson CI) — no Year column")
     _save("eda_10_temporal_month.png")
@@ -325,6 +348,34 @@ def analyze_temporal_month(df: pd.DataFrame) -> dict:
         "missing_months": ["Jan", "Apr"],
         "limitation": "Dataset contains Month only with no Year or timestamp; multi-year trends vs single-year campaigns cannot be separated, and Jan/Apr are absent.",
     }
+
+
+def build_interactive_eda(df: pd.DataFrame):
+    """Interactive Plotly view: conversion rate by month, split by visitor type (bubble size = sessions).
+
+    Returns the figure and writes reports/figures/eda_interactive_month_visitor.html (open in any browser).
+    Takeaway: conversion peaks in Nov-Dec, and returning visitors convert more often than new visitors in every month.
+    """
+    import plotly.express as px
+
+    t = config.TARGET
+    g = df.groupby(["Month", "VisitorType"])[t].agg(conversion_rate="mean", sessions="size").reset_index()
+    g["Month"] = pd.Categorical(g["Month"], [m for m in MONTH_ORDER if m in g["Month"].unique()], ordered=True)
+    g = g.sort_values("Month")
+    fig = px.scatter(
+        g,
+        x="Month",
+        y="conversion_rate",
+        size="sessions",
+        color="VisitorType",
+        hover_data={"sessions": True, "conversion_rate": ":.1%"},
+        title="Conversion rate by month and visitor type (bubble size = sessions)",
+    )
+    fig.update_traces(mode="lines+markers")
+    fig.update_yaxes(tickformat=".0%", title="Conversion rate")
+    config.FIG_DIR.mkdir(parents=True, exist_ok=True)
+    fig.write_html(config.FIG_DIR / "eda_interactive_month_visitor.html", include_plotlyjs="cdn")
+    return fig
 
 
 def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
@@ -347,7 +398,9 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
     # 1. class balance / overall conversion
     plt.figure(figsize=(4, 3.5))
     df[t].map({0: "No purchase", 1: "Purchase"}).value_counts().plot.bar(color=["#94a3b8", "#16a34a"])
-    plt.title("Class balance"); plt.ylabel("Sessions"); plt.xticks(rotation=0)
+    plt.title("Class balance")
+    plt.ylabel("Sessions")
+    plt.xticks(rotation=0)
     _save("eda_01_class_balance.png")
 
     # 2. conversion by month
@@ -355,7 +408,9 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
     out["conversion_by_month"] = by_month["mean"].round(4).to_dict()
     plt.figure(figsize=(7, 3.5))
     sns.barplot(x=by_month.index, y=by_month["mean"], color="#2563eb")
-    plt.axhline(df[t].mean(), ls="--", c="grey"); plt.title("Conversion rate by month"); plt.ylabel("Conversion rate")
+    plt.axhline(df[t].mean(), ls="--", c="grey")
+    plt.title("Conversion rate by month")
+    plt.ylabel("Conversion rate")
     _save("eda_02_conversion_by_month.png")
 
     # 3. visitor type
@@ -363,17 +418,28 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
     out["conversion_by_visitor_type"] = by_vt["mean"].round(4).to_dict()
     plt.figure(figsize=(5, 3.5))
     sns.barplot(x=by_vt.index, y=by_vt["mean"], color="#7c3aed")
-    plt.title("Conversion rate by visitor type"); plt.ylabel("Conversion rate")
+    plt.title("Conversion rate by visitor type")
+    plt.ylabel("Conversion rate")
     _save("eda_03_visitor_type.png")
 
     # 4. buyers vs non-buyers on key behaviours (log scale)
     cols = ["PageValues", "ProductRelated", "ProductRelated_Duration", "ExitRates", "BounceRates", "Administrative"]
     fig, axes = plt.subplots(2, 3, figsize=(11, 6))
     for ax, c in zip(axes.ravel(), cols):
-        sns.boxplot(data=df, x=t, y=np.log1p(df[c]) if df[c].max() > 5 else df[c], ax=ax,
-                    hue=t, palette=["#94a3b8", "#16a34a"], legend=False)
-        ax.set_title(c + (" (log1p)" if df[c].max() > 5 else "")); ax.set_xlabel(""); ax.set_ylabel("")
-        ax.set_xticks([0, 1]); ax.set_xticklabels(["No buy", "Buy"])
+        sns.boxplot(
+            data=df,
+            x=t,
+            y=np.log1p(df[c]) if df[c].max() > 5 else df[c],
+            ax=ax,
+            hue=t,
+            palette=["#94a3b8", "#16a34a"],
+            legend=False,
+        )
+        ax.set_title(c + (" (log1p)" if df[c].max() > 5 else ""))
+        ax.set_xlabel("")
+        ax.set_ylabel("")
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(["No buy", "Buy"])
     _save("eda_04_buyers_vs_nonbuyers.png")
     out["means_by_outcome"] = df.groupby(t)[config.RAW_NUMERIC_COLS].mean().round(3).to_dict("index")
 
@@ -388,7 +454,9 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
     exit_conv = df.groupby(q, observed=True)[t].mean()
     out["conversion_by_exitrate_quintile"] = {str(k): round(float(v), 4) for k, v in exit_conv.items()}
     plt.figure(figsize=(6, 3.5))
-    exit_conv.plot.bar(color="#ea580c"); plt.title("Conversion by ExitRates quintile"); plt.xticks(rotation=20)
+    exit_conv.plot.bar(color="#ea580c")
+    plt.title("Conversion by ExitRates quintile")
+    plt.xticks(rotation=20)
     _save("eda_05_exitrate_quintiles.png")
 
     # 7. traffic type (top 8 by volume)
@@ -396,7 +464,8 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
     out["conversion_by_traffic_type_top8"] = tt["mean"].round(4).to_dict()
     plt.figure(figsize=(6, 3.5))
     sns.barplot(x=tt.index.astype(str), y=tt["mean"], color="#0891b2")
-    plt.title("Conversion by traffic source (top 8 by volume)"); plt.xlabel("TrafficType")
+    plt.title("Conversion by traffic source (top 8 by volume)")
+    plt.xlabel("TrafficType")
     _save("eda_06_traffic_type.png")
 
     # 8. special day + weekend
@@ -414,7 +483,12 @@ def run_eda(df: pd.DataFrame, raw_df: Optional[pd.DataFrame] = None) -> dict:
 
     # 10. engagement depth vs conversion
     bins = pd.cut(df["ProductRelated"], [-1, 5, 10, 20, 40, 80, 1000])
-    out["conversion_by_product_pages"] = {str(k): round(float(v), 4) for k, v in df.groupby(bins, observed=True)[t].mean().items()}
+    out["conversion_by_product_pages"] = {
+        str(k): round(float(v), 4) for k, v in df.groupby(bins, observed=True)[t].mean().items()
+    }
+
+    # 10b. interactive Plotly chart (HTML)
+    build_interactive_eda(df)
 
     # 11. statistical tests, multicollinearity/VIF, temporal analysis
     stat_df = run_statistical_tests(df)

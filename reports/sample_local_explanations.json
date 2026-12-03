@@ -8,43 +8,43 @@
     "top_drivers": [
       {
         "feature": "PageValueXProducts",
-        "value": 3917.0523,
-        "contribution": 1.7459
+        "value": 4257.296046,
+        "contribution": 1.7448
       },
       {
         "feature": "ValuePerExit",
-        "value": 3374.0060295447697,
-        "contribution": 1.2871
+        "value": 1270.157476044115,
+        "contribution": 1.0481
       },
       {
         "feature": "PageValues",
-        "value": 55.95789,
-        "contribution": 1.0118
+        "value": 42.151446,
+        "contribution": 0.9355
+      },
+      {
+        "feature": "ProductRelated",
+        "value": 101.0,
+        "contribution": 0.5484
       },
       {
         "feature": "HasPageValue",
         "value": 1.0,
-        "contribution": 0.5308
-      },
-      {
-        "feature": "ProductRelated",
-        "value": 70.0,
-        "contribution": 0.4997
+        "contribution": 0.5366
       },
       {
         "feature": "TotalPages",
-        "value": 73.0,
-        "contribution": 0.3358
-      },
-      {
-        "feature": "ExitRates",
-        "value": 0.006585,
-        "contribution": 0.0979
+        "value": 105.0,
+        "contribution": 0.3842
       },
       {
         "feature": "BounceRates",
-        "value": 0.002088,
-        "contribution": 0.0747
+        "value": 0.0,
+        "contribution": 0.1
+      },
+      {
+        "feature": "ProductRelated_Duration",
+        "value": 2421.1325,
+        "contribution": 0.0804
       }
     ]
   },
@@ -53,47 +53,47 @@
     "actual": 0,
     "predicted": 0,
     "method": "SHAP",
-    "summary": "TN (p=0.0%, actually did not purchase): pushed upward mainly by none, while HasPageValue, PageValues pulled probability downward.",
+    "summary": "TN (p=0.0%, actually did not purchase): pushed upward mainly by ProductPageShare, BounceRates, while HasPageValue, PageValues pulled probability downward.",
     "top_drivers": [
       {
         "feature": "HasPageValue",
         "value": 0.0,
-        "contribution": -1.5006
+        "contribution": -1.4983
       },
       {
         "feature": "PageValues",
         "value": 0.0,
-        "contribution": -1.5003
+        "contribution": -1.4777
       },
       {
         "feature": "PageValueXProducts",
         "value": 0.0,
-        "contribution": -1.4876
+        "contribution": -1.4115
       },
       {
         "feature": "ValuePerExit",
         "value": 0.0,
-        "contribution": -1.2454
-      },
-      {
-        "feature": "ProductRelated",
-        "value": 26.0,
-        "contribution": -0.1129
+        "contribution": -1.2205
       },
       {
         "feature": "TotalPages",
-        "value": 28.0,
-        "contribution": -0.1089
+        "value": 26.0,
+        "contribution": -0.1268
+      },
+      {
+        "feature": "ProductRelated",
+        "value": 21.0,
+        "contribution": -0.1202
+      },
+      {
+        "feature": "ProductPageShare",
+        "value": 0.8076923076923077,
+        "contribution": 0.0502
       },
       {
         "feature": "BounceRates",
-        "value": 0.025249,
-        "contribution": -0.0596
-      },
-      {
-        "feature": "Administrative",
         "value": 0.0,
-        "contribution": -0.053
+        "contribution": 0.0484
       }
     ]
   },
@@ -204,43 +204,43 @@
     "top_drivers": [
       {
         "feature": "PageValueXProducts",
-        "value": 4257.296046,
-        "contribution": 1.7448
+        "value": 8627.16951,
+        "contribution": 1.7406
       },
       {
         "feature": "ValuePerExit",
-        "value": 1270.157476044115,
-        "contribution": 1.0481
+        "value": 10503.773723427568,
+        "contribution": 1.2901
       },
       {
         "feature": "PageValues",
-        "value": 42.151446,
-        "contribution": 0.9355
-      },
-      {
-        "feature": "ProductRelated",
-        "value": 101.0,
-        "contribution": 0.5484
+        "value": 191.714878,
+        "contribution": 1.0461
       },
       {
         "feature": "HasPageValue",
         "value": 1.0,
-        "contribution": 0.5366
+        "contribution": 0.5461
+      },
+      {
+        "feature": "ProductRelated",
+        "value": 45.0,
+        "contribution": 0.3785
       },
       {
         "feature": "TotalPages",
-        "value": 105.0,
-        "contribution": 0.3842
+        "value": 49.0,
+        "contribution": 0.2697
       },
       {
         "feature": "BounceRates",
         "value": 0.0,
-        "contribution": 0.1
+        "contribution": 0.0947
       },
       {
-        "feature": "ProductRelated_Duration",
-        "value": 2421.1325,
-        "contribution": 0.0804
+        "feature": "ExitRates",
+        "value": 0.008252,
+        "contribution": 0.0824
       }
     ]
   },
@@ -298,47 +298,47 @@
     "actual": 0,
     "predicted": 0,
     "method": "SHAP",
-    "summary": "LOW_PROBABILITY (p=0.0%, actually did not purchase): pushed upward mainly by ProductRelated_Duration, TotalDuration, while PageValues, PageValueXProducts pulled probability downward.",
+    "summary": "LOW_PROBABILITY (p=0.0%, actually did not purchase): pushed upward mainly by Administrative, ProductPageShare, while PageValues, HasPageValue pulled probability downward.",
     "top_drivers": [
       {
         "feature": "PageValues",
         "value": 0.0,
-        "contribution": -1.5329
-      },
-      {
-        "feature": "PageValueXProducts",
-        "value": 0.0,
-        "contribution": -1.4976
+        "contribution": -1.4809
       },
       {
         "feature": "HasPageValue",
         "value": 0.0,
-        "contribution": -1.476
+        "contribution": -1.4685
+      },
+      {
+        "feature": "PageValueXProducts",
+        "value": 0.0,
+        "contribution": -1.3378
       },
       {
         "feature": "ValuePerExit",
         "value": 0.0,
-        "contribution": -1.296
+        "contribution": -1.2062
       },
       {
-        "feature": "ProductRelated_Duration",
-        "value": 1763.4079,
-        "contribution": 0.0769
+        "feature": "TotalPages",
+        "value": 18.0,
+        "contribution": -0.0957
       },
       {
-        "feature": "TotalDuration",
-        "value": 1831.2068,
-        "contribution": 0.0725
-      },
-      {
-        "feature": "BounceRates",
-        "value": 0.0,
-        "contribution": 0.0685
+        "feature": "Administrative",
+        "value": 5.0,
+        "contribution": 0.068
       },
       {
         "feature": "ProductRelated",
-        "value": 32.0,
-        "contribution": 0.0512
+        "value": 13.0,
+        "contribution": -0.0669
+      },
+      {
+        "feature": "BounceRates",
+        "value": 0.030405,
+        "contribution": -0.0566
       }
     ]
   }

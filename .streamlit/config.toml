@@ -1,6 +1,15 @@
 [theme]
-primaryColor = "#16a34a"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f8fafc"
-textColor = "#0f172a"
+base = "light"
+primaryColor = "#1b64be"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#eef2f7"
+textColor = "#191919"
 font = "sans serif"
+borderColor = "#e3e6ea"
+showSidebarBorder = true
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true

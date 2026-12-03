@@ -1,18 +1,28 @@
 services:
   api:
     build: .
+    image: purchase-intent-xai:latest
     container_name: purchase-intent-api
+    env_file:
+      - path: .env
+        required: false
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
     restart: unless-stopped
 
   dashboard:
     build: .
+    image: purchase-intent-xai:latest
     container_name: purchase-intent-dashboard
+    env_file:
+      - path: .env
+        required: false
     ports:
-      - "8501:8501"
+      - "${DASHBOARD_PORT:-8501}:8501"
     command: ["streamlit", "run", "dashboard/app.py", "--server.headless", "true", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    healthcheck:
+      disable: true
     depends_on:
       - api
     restart: unless-stopped

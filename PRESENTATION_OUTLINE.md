@@ -18,15 +18,15 @@
 
 5. **Slide 5 — Model Comparison & Statistical Selection**
    - *Figure*: `reports/figures/model_01_roc_pr.png`
-   - *Speaker notes*: On 5x3 repeated stratified CV across 11 baselines, single models, and ensembles, Optuna-tuned `CatBoost` (native categoricals) reached `0.8499` CV PR-AUC and `0.8631` test PR-AUC. Neither Soft Voting nor Stacking outperformed `CatBoost` significantly under the corrected resampled t-test, so we selected the simpler model.
+   - *Speaker notes*: On 5x3 repeated stratified CV across 12 models (Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, CatBoost, baselines and ensembles), Optuna-tuned `CatBoost` (native categoricals) reached `0.8500` CV PR-AUC and `0.8643` test PR-AUC. Neither Soft Voting nor Stacking outperformed `CatBoost` significantly under the corrected resampled t-test, so we selected the simpler model.
 
 6. **Slide 6 — Probability Calibration & Business Profit Optimization**
    - *Figure*: `reports/figures/model_05_calibration.png` (pair with `reports/figures/eval_02_threshold_sensitivity.png`)
-   - *Speaker notes*: Class weighting distorts raw probabilities; 5-fold isotonic calibration reduced OOF Brier score from `0.0742` to `0.0515` and ECE from `0.0819` to `0.0059`. Optimizing expected profit on calibrated OOF predictions selects threshold `0.18`, capturing 94.4% of buyers on the test set.
+   - *Speaker notes*: Class weighting distorts raw probabilities; 5-fold isotonic calibration reduced OOF Brier score from `0.0758` to `0.0513` and ECE from `0.0848` to `0.0039`. Optimizing expected profit on calibrated OOF predictions selects threshold `0.16`, capturing 93.6% of buyers on the test set.
 
 7. **Slide 7 — Lift, Gains & Dual-Stage Session-Progress Simulation**
    - *Figure*: `reports/figures/eval_01_lift_gains.png` (pair with `reports/figures/eval_03_session_progress.png`)
-   - *Speaker notes*: Targeting the top 15% of ranked sessions captures 77.2% of buyers at 80.8% precision (5.15x lift). In our 25%–50% session-progress simulation (`PageValues = 0`), the Full Model collapses to `0.50` ROC-AUC while our companion Early-Session Model achieves `0.83–0.84` ROC-AUC.
+   - *Speaker notes*: Targeting the top 15% of ranked sessions captures 76.7% of buyers at 80.3% precision (5.11x lift). In our 25%–50% session-progress simulation (`PageValues = 0`), the Full Model collapses to `0.50` ROC-AUC while our companion Early-Session Model achieves `0.83–0.84` ROC-AUC.
 
 8. **Slide 8 — Segment Audit & Error Analysis**
    - *Figure*: `reports/figures/eval_04_segments.png`
@@ -34,8 +34,8 @@
 
 9. **Slide 9 — Explainable AI: Global SHAP, Local Cases & Counterfactuals**
    - *Figure*: `reports/figures/xai_01_shap_beeswarm.png` (pair with `reports/figures/xai_06_shap_interaction_top_pair.png`)
-   - *Speaker notes*: SHAP global importances align strongly with Permutation Importance (Spearman `rho = 0.764`), and LIME local explanations show high agreement on buyers (`rho = 0.805`). Actionable counterfactuals show the minimal shift in `PageValues`, `ProductRelated`, or `ExitRates` needed to flip a non-buyer across the threshold.
+   - *Speaker notes*: SHAP global importances align strongly with Permutation Importance (Spearman `rho = 0.911`), and LIME local explanations agree well with SHAP on buyers (`rho = 0.685`). Actionable counterfactuals show the minimal shift in `PageValues`, `ProductRelated`, or `ExitRates` needed to flip a non-buyer across the threshold.
 
 10. **Slide 10 — Production Architecture, Dashboard & Responsible Use**
     - *Figure*: `docs/screenshots/01_overview.png` (and `docs/screenshots/03_live_prediction.png`)
-    - *Speaker notes*: Everything ships inside a reproducible scikit-learn `Pipeline` behind a FastAPI service, modular 8-page Streamlit dashboard with PSI drift monitoring, Docker setup, and 23 automated pytest checks. Predictions use anonymous behavioural signals only and must never drive individualized pricing or eligibility.
+    - *Speaker notes*: Everything ships inside a reproducible scikit-learn `Pipeline` behind a FastAPI service, modular 8-page Streamlit dashboard with PSI drift monitoring, Docker + docker-compose, MLflow model registry, GitHub Actions CI (lint, format, tests, Docker build), and 24 automated pytest checks. Predictions use anonymous behavioural signals only and must never drive individualized pricing or eligibility.

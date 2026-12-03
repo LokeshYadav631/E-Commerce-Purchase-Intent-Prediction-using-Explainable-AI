@@ -1,4 +1,5 @@
 """Scoring helper shared by the dashboard and FastAPI backend."""
+
 from typing import Dict
 
 import pandas as pd

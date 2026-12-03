@@ -1,35 +1,113 @@
-"""Business insights computed directly from dataset and pipeline outputs."""
+"""Business insights & recommended actions - every number computed from the data and pipeline outputs."""
+
 import pandas as pd
 import streamlit as st
 
-from dashboard.helpers import get_json_report
+from dashboard import ui
+from dashboard.helpers import get_report
 from src import config
 
+T = config.TARGET
 
-def render(df: pd.DataFrame) -> None:
-    st.header("Business insights & recommendations")
-    p0 = df[df.PageValues == 0][config.TARGET].mean()
-    p1 = df[df.PageValues > 0][config.TARGET].mean()
-    mm = df.groupby("Month")[config.TARGET].mean().sort_values(ascending=False)
-    vt = df.groupby("VisitorType")[config.TARGET].mean()
 
-    early_txt = ""
-    if (config.REPORT_DIR / "session_progress_sim.csv").exists():
-        sim = pd.read_csv(config.REPORT_DIR / "session_progress_sim.csv")
-        e50 = sim[(sim["progress_pct"] == 50) & (sim["model"].str.contains("Early"))]
-        if not e50.empty:
-            early_txt = f" (Early-Session Model achieves PR-AUC **{float(e50.iloc[0]['pr_auc']):.3f}** at 50% progress while Full Model drops to random when `PageValues = 0`)"
+def _card(icon: str, kicker: str, title: str, number: str, number_label: str, action: str) -> None:
+    with st.container(border=True):
+        st.markdown(f'<div class="pi-step">{kicker}</div>', unsafe_allow_html=True)
+        st.markdown(f"#### {icon} {title}")
+        st.metric(number_label, number)
+        st.markdown(f"**Action:** {action}")
 
-    st.markdown(f"""
-1. **Reach the product pages.** Sessions with fewer than 10 product-page views rarely convert; conversion climbs steeply past 20 pages. Improve search, recommendations, and category navigation to move browsers deeper.
-2. **Revenue-page contact is the gate.** Conversion is **{p0:.1%}** when `PageValues = 0` versus **{p1:.1%}** otherwise. Make cart/checkout entry points visible earlier, and deploy the **Early-Session Model** before checkout telemetry exists{early_txt}.
-3. **High exit rate = lost intent.** Conversion falls steeply from the lowest to the highest `ExitRates` quintile; target high-engagement, high-exit sessions with exit-intent offers.
-4. **Seasonality (note: no Year column).** Best months: {', '.join(f'{k} ({v:.1%})' for k, v in mm.head(3).items())}. Weakest: {', '.join(f'{k} ({v:.1%})' for k, v in mm.tail(2).items())}. Shift campaign budget accordingly.
-5. **Convert new visitors.** New visitors convert at **{vt.get('New_Visitor', float('nan')):.1%}** versus **{vt.get('Returning_Visitor', float('nan')):.1%}** for returning visitors: use first-purchase incentives and email capture.
-6. **Target selectively via calibrated profit.** Compare against *target everyone* and *target no one* on the Model performance & simulator tab; `Weekend` and `SpecialDay` showed no statistically significant lift (BH-FDR $p > 0.65$) and were pruned.
-""")
 
-    if (config.REPORT_DIR / "eda_summary.json").exists():
-        eda = get_json_report("eda_summary.json")
-        if "pagevalues_investigation" in eda:
-            st.info(eda["pagevalues_investigation"]["assessment"])
+def render(df: pd.DataFrame, meta: dict) -> None:
+    ui.page_header(
+        "Business",
+        "Insights & recommended actions",
+        "What the data says about buying behaviour, and what an e-commerce team should do about it.",
+    )
+
+    p0 = df.loc[df.PageValues == 0, T].mean()
+    p1 = df.loc[df.PageValues > 0, T].mean()
+    shallow = df.loc[df.ProductRelated <= 5, T].mean()
+    deep = df.loc[df.ProductRelated > 40, T].mean()
+    q = pd.qcut(df.ExitRates, 5, labels=False, duplicates="drop")
+    ex_lo, ex_hi = df.loc[q == q.min(), T].mean(), df.loc[q == q.max(), T].mean()
+    mm = df.groupby("Month")[T].mean().sort_values(ascending=False)
+    vt = df.groupby("VisitorType")[T].mean()
+    k15 = None
+    if (config.REPORT_DIR / "precision_at_k.csv").exists():
+        pk = get_report("precision_at_k.csv")
+        r = pk[(pk.model == "Full Model") & (pk.top_k_pct == 15)]
+        k15 = r.iloc[0] if not r.empty else None
+
+    st.info(
+        "**Bottom line:** buying intent is visible in behaviour. Focus nudges on the sessions the model ranks highest "
+        "and on visitors who browse deeply but exit - not on everyone.",
+        icon=":material/lightbulb:",
+    )
+
+    rows = [st.columns(3), st.columns(3)]
+    with rows[0][0]:
+        _card(
+            ":material/door_open:",
+            "INSIGHT 1 · FUNNEL",
+            "Revenue-page contact is the gate",
+            f"{p1:.0%} vs {p0:.0%}",
+            "Conversion after vs without reaching a revenue page",
+            "Surface cart, offers and checkout links earlier on product pages.",
+        )
+    with rows[0][1]:
+        _card(
+            ":material/inventory_2:",
+            "INSIGHT 2 · ENGAGEMENT",
+            "Deeper browsing, more buying",
+            f"{deep:.0%} vs {shallow:.0%}",
+            "Conversion at 40+ vs 0-5 product pages",
+            "Improve search, recommendations and 'related items' to pull visitors deeper.",
+        )
+    with rows[0][2]:
+        _card(
+            ":material/logout:",
+            "INSIGHT 3 · EXITS",
+            "High exit rate = lost intent",
+            f"{ex_lo:.0%} vs {ex_hi:.0%}",
+            "Conversion: lowest vs highest exit-rate fifth",
+            "Trigger exit-intent offers (free shipping) for engaged sessions about to leave.",
+        )
+    with rows[1][0]:
+        _card(
+            ":material/calendar_month:",
+            "INSIGHT 4 · SEASON",
+            f"{mm.index[0]} is the peak month",
+            ", ".join(f"{m}" for m in mm.head(3).index),
+            "Best months by conversion",
+            f"Weight campaign budget to {mm.index[0]}; weakest is {mm.index[-1]} ({mm.iloc[-1]:.0%}).",
+        )
+    with rows[1][1]:
+        _card(
+            ":material/person_add:",
+            "INSIGHT 5 · VISITORS",
+            "New visitors under-convert",
+            f"{vt.get('New_Visitor', float('nan')):.0%} vs {vt.get('Returning_Visitor', float('nan')):.0%}",
+            "New vs returning visitor conversion",
+            "First-order discount and email capture for new visitors.",
+        )
+    with rows[1][2]:
+        if k15 is not None:
+            _card(
+                ":material/target:",
+                "INSIGHT 6 · TARGETING",
+                "Target the top 15% only",
+                f"{k15.recall_captured:.0%} of buyers",
+                f"captured at {k15.precision_at_k:.0%} precision ({k15.lift:.1f}x lift)",
+                "Send nudges to the highest-scored sessions; skip the rest to save cost.",
+            )
+
+    with st.container(border=True):
+        st.markdown("**:material/schedule: Two-stage scoring during a visit**")
+        st.markdown(
+            "- **First half of the visit** (no revenue page yet): use the *early-session model* - it does not need Page value.\n"
+            "- **After a revenue page is reached**: switch to the *full model*, which is far more accurate.\n"
+            f"- Act on sessions above the profit-optimal threshold **{meta['threshold_profit']:.2f}**; "
+            "the Performance & ROI page lets you re-run this with your own margin and nudge cost.\n"
+            "- Weekend and special-day timing showed **no significant effect**, so they are not used for targeting."
+        )

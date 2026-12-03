@@ -28,6 +28,19 @@ def test_api_predict_single():
     body = r.json()
     assert 0.0 <= body["probability"] <= 1.0
     assert isinstance(body["will_buy"], bool)
+    assert body["prediction"] in {"Purchase", "No purchase"}
+    assert body["confidence"] in {"low", "medium", "high"}
+    assert 1 <= len(body["top_features"]) <= 5
+    assert {"feature", "value", "contribution", "direction"} <= set(body["top_features"][0])
+
+
+def test_api_predict_unknown_category_is_handled():
+    sess = _sample_session()
+    sess["Browser"] = 999  # unseen category -> OneHotEncoder(handle_unknown="ignore")
+    sess["VisitorType"] = "Brand_New_Type"
+    r = client.post("/predict", json={"session": sess})
+    assert r.status_code == 200
+    assert 0.0 <= r.json()["probability"] <= 1.0
 
 
 def test_api_predict_validation_error():

@@ -2,6 +2,22 @@
 
 Predicts whether a browsing session ends in a purchase (`Converted = 1`), calibrates purchase probabilities, explains every score with SHAP, LIME, and actionable counterfactuals, and serves results through a modular Streamlit dashboard and FastAPI service.
 
+![Dashboard overview](docs/screenshots/01_overview.png)
+
+## Interactive Dashboard (`streamlit run dashboard/app.py`)
+| Section | Page | What it shows |
+|---|---|---|
+| Analytics | Overview | Headline KPIs, model ranking, full vs early-session model, how the system works |
+| Analytics | Customer behaviour | Filters, conversion funnel, month x visitor heatmap, browsing-depth and exit-rate drivers |
+| Prediction | Live prediction | Scenario presets, probability gauge, SHAP "why this score", early-model score, counterfactual "what would change it" |
+| Prediction | Potential buyers | Ranked sessions with probability bars, priority, suggested action, CSV download |
+| Prediction | Batch scoring & drift | Score an uploaded CSV; PSI drift monitoring with retrain thresholds |
+| Model | Performance & ROI | Profit simulator with your margin/cost, ROC/PR, calibration, lift, confusion matrix, all-model table |
+| Model | Explainability | SHAP and permutation importance, one explained example per outcome, SHAP/LIME plots, model card |
+| Business | Insights & actions | Six data-backed insights, each with a recommended action |
+
+A guided tour with screenshots of every page is in [docs/dashboard_tour.md](docs/dashboard_tour.md).
+
 ## Architecture
 ```mermaid
 flowchart LR
@@ -29,23 +45,38 @@ Or run pipeline + tests + lint in one step:
 ```cmd
 scripts\run_all.bat
 ```
-Start the FastAPI service:
+Start the FastAPI service (interactive docs at http://localhost:8000/docs):
 ```cmd
 uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+Browse MLflow experiment runs and the registered `PurchaseIntentModel` (created by `run_pipeline.py`):
+```cmd
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+Run the full stack (API + dashboard) in Docker: `docker compose up --build` (API on :8000, dashboard on :8501).
+AWS deployment (ECR + ECS/EC2) is documented in [docs/aws_deployment.md](docs/aws_deployment.md); settings live in `.env` (copy `.env.example`).
+
+### Example `/predict` response
+```json
+{"prediction": "Purchase", "probability": 0.978205, "will_buy": true, "threshold": 0.16, "confidence": "high",
+ "explanation_method": "SHAP",
+ "top_features": [{"feature": "PageValueXProducts", "value": 3137.5355, "contribution": 1.6972, "direction": "towards purchase"},
+                  {"feature": "ValuePerExit", "value": 1669.1149, "contribution": 1.2169, "direction": "towards purchase"}, "... (top 5)"]}
 ```
 
 ## Project Structure
 ```
 api/                FastAPI inference & explanation endpoints (/health, /predict, /predict_batch, /explain)
-dashboard/          Modular Streamlit app (app.py, helpers.py, views/)
+dashboard/          Streamlit app (app.py, ui.py theme, helpers.py, views/ one file per page, assets/ logo)
 dataset/            ecommerce_sessions.csv (12,000 rows) + data_dictionary.csv
-docs/               dashboard_tour.md (+ screenshots/) and powerbi.md
+docs/               RUN_GUIDE, dashboard_tour (+ screenshots/), VIVA_QA, PRESENTATION_OUTLINE, AUDIT, aws_deployment, powerbi, Project_Brief_PRD.docx
 models/             best_model.joblib, early_session_model.joblib, best_params.json, metadata.json
 notebooks/          01_walkthrough.ipynb (executed end-to-end walkthrough)
-reports/            CSVs, JSON audits, experiment_runs.jsonl, figures/
+reports/            CSVs, JSON audits, experiment_runs.jsonl, figures/ (incl. interactive Plotly EDA HTML)
 scripts/            run_all.bat, generate_docs.py, check_numbers.py
 src/                config, data, eda, features, preprocessing, train, threshold, evaluate, explain, predict, tracking
-tests/              23 pytest tests (pipeline, leakage, API, XAI, dashboard PSI)
+tests/              25 pytest tests (pipeline, leakage, API, XAI, dashboard PSI + page smoke test)
+REQUIREMENTS_CHECKLIST.md  where each project instruction / PRD requirement is satisfied
 ```
 
 ## Data Quality & Exploratory Findings
@@ -62,15 +93,16 @@ tests/              23 pytest tests (pipeline, leakage, API, XAI, dashboard PSI)
 
 | Model | 5x3 CV PR-AUC | CV Std | 5x3 CV ROC-AUC | Test PR-AUC | Test ROC-AUC | Test Brier |
 |---|---|---|---|---|---|---|
-| Stacking | 0.8514 | 0.0155 | 0.9686 | 0.8651 | 0.9726 | 0.0495 |
-| Soft Voting | 0.8511 | 0.0155 | 0.9686 | 0.8638 | 0.9724 | 0.0706 |
+| Stacking | 0.8512 | 0.0157 | 0.9687 | 0.8660 | 0.9727 | 0.0495 |
+| Soft Voting | 0.8511 | 0.0156 | 0.9686 | 0.8651 | 0.9725 | 0.0705 |
 | CatBoost | 0.8500 | 0.0155 | 0.9686 | 0.8643 | 0.9727 | 0.0729 |
-| XGBoost | 0.8497 | 0.0158 | 0.9683 | 0.8604 | 0.9721 | 0.0696 |
+| XGBoost | 0.8500 | 0.0161 | 0.9684 | 0.8644 | 0.9724 | 0.0695 |
 | LightGBM | 0.8490 | 0.0157 | 0.9680 | 0.8590 | 0.9717 | 0.0701 |
 | Random Forest | 0.8447 | 0.0146 | 0.9679 | 0.8425 | 0.9709 | 0.0518 |
 | HistGradientBoosting | 0.8379 | 0.0162 | 0.9652 | 0.8434 | 0.9691 | 0.0634 |
 | MLP Baseline | 0.8360 | 0.0189 | 0.9641 | 0.8537 | 0.9703 | 0.0491 |
 | Logistic Regression | 0.8256 | 0.0184 | 0.9649 | 0.8234 | 0.9688 | 0.0767 |
+| Decision Tree | 0.8060 | 0.0211 | 0.9552 | 0.8242 | 0.9591 | 0.0800 |
 | Single-Feature (PageValues) | 0.7706 | 0.0243 | 0.9579 | 0.7609 | 0.9591 | 0.0781 |
 | Majority Dummy | 0.1572 | 0.0002 | 0.5000 | 0.1571 | 0.5000 | 0.1571 |
 
@@ -81,4 +113,4 @@ tests/              23 pytest tests (pipeline, leakage, API, XAI, dashboard PSI)
 
 ## Limitations & Responsible Use
 - Behavioural telemetry only; never join scores to personal identifiers or use predictions for individualized pricing, credit, or eligibility decisions.
-- See [MODEL_CARD.md](MODEL_CARD.md), [REPORT.md](REPORT.md), [docs/dashboard_tour.md](docs/dashboard_tour.md), and [RUN_GUIDE.md](RUN_GUIDE.md).
+- See [MODEL_CARD.md](MODEL_CARD.md), [REPORT.md](REPORT.md), [docs/dashboard_tour.md](docs/dashboard_tour.md), and [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md).

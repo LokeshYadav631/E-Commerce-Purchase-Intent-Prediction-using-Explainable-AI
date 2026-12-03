@@ -103,3 +103,24 @@
   - At OOF profit threshold `0.16`: Recall `0.9363`, Precision `0.6128`, F1 `0.7408`, Accuracy `0.8971`.
   - Early-session model (`without_PageValues`, threshold `0.20`): ROC-AUC `0.8496`, PR-AUC `0.5596`, Brier `0.0951`.
   - All `23/23` pytest tests and `ruff check` passed.
+
+## Phase 10 — Requirements Gap Closure (2026-12-04)
+- **Why**: a line-by-line check against the 9 project instructions and the PRD (`Purchase_Intent_XAI_PRD`) found a few PRD items not yet met. See `REQUIREMENTS_CHECKLIST.md`.
+- **What changed**:
+  - **Decision Tree** added to the model comparison (PRD §4.5 names six algorithms: LR, DT, RF, XGBoost, LightGBM, CatBoost). 12 candidates now; Decision Tree CV PR-AUC `0.8060`, significantly below CatBoost (corrected t-test p < 0.001). Selected model unchanged (`CatBoost`, isotonic, threshold `0.16`).
+  - **`POST /predict`** now returns `prediction`, `probability`, `confidence`, and the **top 5 contributing features** with direction (PRD §4.7). Added FastAPI lifespan (model + SHAP explainer loaded once at startup) and structured request logging middleware. New test: unseen categories are handled (`handle_unknown="ignore"`).
+  - **MLflow tracking** (`src/tracking.py: log_mlflow_run`): one parent run per training with a nested run per candidate model, metrics, params, model signature, and registration of `PurchaseIntentModel` in the model registry (rollback path). Local `sqlite:///mlflow.db` by default, overridable via `MLFLOW_TRACKING_URI`.
+  - **Interactive Plotly EDA chart** (`src/eda.py: build_interactive_eda`, saved to `reports/figures/eda_interactive_month_visitor.html`) and an expanded EDA section in `notebooks/01_walkthrough.ipynb` with a one-line takeaway under every figure.
+  - **CI**: added `black --check` and a Docker build + `/health` smoke-test job. Code base formatted with black.
+  - **Docker**: non-root user, `HEALTHCHECK`, `.env` support in `docker-compose.yml`; added `.env.example` and `docs/aws_deployment.md` (ECR + ECS Fargate / EC2, MLflow on AWS, rollback, cost control).
+  - Corrected out-of-date figures in `VIVA_QA.md` and `PRESENTATION_OUTLINE.md` (e.g. profit threshold `0.18` -> `0.16`, calibration Brier/ECE, LIME/SHAP agreement) to match the current artifacts.
+- **Verification**: `run_pipeline.py` reproduces identical CatBoost metrics (test ROC-AUC `0.9728`, PR-AUC `0.8650`, recall `0.9363` @ `0.16`); 24/24 pytest pass; ruff + black clean; notebook executes with 0 errors; all 8 dashboard pages render with 0 exceptions; `check_numbers.py` passes.
+
+## Phase 11 — Dashboard Redesign and Submission Clean-up (2026-12-04)
+- **Dashboard** (`dashboard/`): new shared theme module `ui.py` (colour-blind-safe palette, Plotly template, friendly feature names, page headers), logo, grouped icon navigation (`st.navigation`: Analytics / Prediction / Model / Business), bordered KPI cards, sidebar footer with model, threshold, training date and API status.
+  - *Overview*: hero banner, 6 KPI cards, model-ranking dot plot, full vs early-session comparison, "how it works" strip.
+  - *Customer behaviour*: conversion funnel, month x visitor-type heatmap (cells < 30 sessions hidden), browsing-depth and exit-rate charts.
+  - *Live prediction*: scenario presets (typical, window shopper, cart abandoner, ready buyer), two-panel layout, gauge with threshold, verdict, early-model score, SHAP driver chart, counterfactuals.
+  - *Potential buyers*: probability bars, priority, suggested action, lift KPI, CSV export. *Performance & ROI*: profit headline vs nudging everyone, evaluation figures in tabs. *Explainability*: interactive SHAP + permutation charts, one explained case per outcome, trust metrics. *Insights & actions*: six computed insight cards.
+- **Organisation**: supporting documents moved to `docs/` (`RUN_GUIDE.md`, `VIVA_QA.md`, `PRESENTATION_OUTLINE.md`, `AUDIT.md`, project brief); screenshots retaken for every page; caches, CatBoost logs and the old zip removed; `scripts/make_submission_zip.py` builds a clean submission archive.
+- **Tests**: added a dashboard page smoke test (25 tests).

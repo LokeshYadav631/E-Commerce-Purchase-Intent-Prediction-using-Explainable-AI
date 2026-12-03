@@ -1,4 +1,5 @@
 """Programmatically generate README.md and REPORT.md strictly from pipeline outputs."""
+
 import json
 import sys
 from pathlib import Path
@@ -51,13 +52,31 @@ def build_readme() -> str:
         )
     model_table = "\n".join(model_lines)
 
-    rare_txt = ", ".join(f"{r['column']}={r['category']} ({r['count']}, {r['pct']}%)" for r in dq["rare_categories_lt_1pct"]) or "None"
+    rare_txt = (
+        ", ".join(f"{r['column']}={r['category']} ({r['count']}, {r['pct']}%)" for r in dq["rare_categories_lt_1pct"]) or "None"
+    )
     e_row = early.iloc[1]
     f_row = early.iloc[0]
 
     return f"""# E-Commerce Purchase Intent Prediction using Explainable AI
 
 Predicts whether a browsing session ends in a purchase (`Converted = 1`), calibrates purchase probabilities, explains every score with SHAP, LIME, and actionable counterfactuals, and serves results through a modular Streamlit dashboard and FastAPI service.
+
+![Dashboard overview](docs/screenshots/01_overview.png)
+
+## Interactive Dashboard (`streamlit run dashboard/app.py`)
+| Section | Page | What it shows |
+|---|---|---|
+| Analytics | Overview | Headline KPIs, model ranking, full vs early-session model, how the system works |
+| Analytics | Customer behaviour | Filters, conversion funnel, month x visitor heatmap, browsing-depth and exit-rate drivers |
+| Prediction | Live prediction | Scenario presets, probability gauge, SHAP "why this score", early-model score, counterfactual "what would change it" |
+| Prediction | Potential buyers | Ranked sessions with probability bars, priority, suggested action, CSV download |
+| Prediction | Batch scoring & drift | Score an uploaded CSV; PSI drift monitoring with retrain thresholds |
+| Model | Performance & ROI | Profit simulator with your margin/cost, ROC/PR, calibration, lift, confusion matrix, all-model table |
+| Model | Explainability | SHAP and permutation importance, one explained example per outcome, SHAP/LIME plots, model card |
+| Business | Insights & actions | Six data-backed insights, each with a recommended action |
+
+A guided tour with screenshots of every page is in [docs/dashboard_tour.md](docs/dashboard_tour.md).
 
 ## Architecture
 ```mermaid
@@ -86,23 +105,38 @@ Or run pipeline + tests + lint in one step:
 ```cmd
 scripts\\run_all.bat
 ```
-Start the FastAPI service:
+Start the FastAPI service (interactive docs at http://localhost:8000/docs):
 ```cmd
 uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
+Browse MLflow experiment runs and the registered `PurchaseIntentModel` (created by `run_pipeline.py`):
+```cmd
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+Run the full stack (API + dashboard) in Docker: `docker compose up --build` (API on :8000, dashboard on :8501).
+AWS deployment (ECR + ECS/EC2) is documented in [docs/aws_deployment.md](docs/aws_deployment.md); settings live in `.env` (copy `.env.example`).
+
+### Example `/predict` response
+```json
+{{"prediction": "Purchase", "probability": 0.978205, "will_buy": true, "threshold": 0.16, "confidence": "high",
+ "explanation_method": "SHAP",
+ "top_features": [{{"feature": "PageValueXProducts", "value": 3137.5355, "contribution": 1.6972, "direction": "towards purchase"}},
+                  {{"feature": "ValuePerExit", "value": 1669.1149, "contribution": 1.2169, "direction": "towards purchase"}}, "... (top 5)"]}}
 ```
 
 ## Project Structure
 ```
 api/                FastAPI inference & explanation endpoints (/health, /predict, /predict_batch, /explain)
-dashboard/          Modular Streamlit app (app.py, helpers.py, views/)
+dashboard/          Streamlit app (app.py, ui.py theme, helpers.py, views/ one file per page, assets/ logo)
 dataset/            ecommerce_sessions.csv (12,000 rows) + data_dictionary.csv
-docs/               dashboard_tour.md (+ screenshots/) and powerbi.md
+docs/               RUN_GUIDE, dashboard_tour (+ screenshots/), VIVA_QA, PRESENTATION_OUTLINE, AUDIT, aws_deployment, powerbi, Project_Brief_PRD.docx
 models/             best_model.joblib, early_session_model.joblib, best_params.json, metadata.json
 notebooks/          01_walkthrough.ipynb (executed end-to-end walkthrough)
-reports/            CSVs, JSON audits, experiment_runs.jsonl, figures/
+reports/            CSVs, JSON audits, experiment_runs.jsonl, figures/ (incl. interactive Plotly EDA HTML)
 scripts/            run_all.bat, generate_docs.py, check_numbers.py
 src/                config, data, eda, features, preprocessing, train, threshold, evaluate, explain, predict, tracking
-tests/              23 pytest tests (pipeline, leakage, API, XAI, dashboard PSI)
+tests/              25 pytest tests (pipeline, leakage, API, XAI, dashboard PSI + page smoke test)
+REQUIREMENTS_CHECKLIST.md  where each project instruction / PRD requirement is satisfied
 ```
 
 ## Data Quality & Exploratory Findings
@@ -126,7 +160,7 @@ tests/              23 pytest tests (pipeline, leakage, API, XAI, dashboard PSI)
 
 ## Limitations & Responsible Use
 - Behavioural telemetry only; never join scores to personal identifiers or use predictions for individualized pricing, credit, or eligibility decisions.
-- See [MODEL_CARD.md](MODEL_CARD.md), [REPORT.md](REPORT.md), [docs/dashboard_tour.md](docs/dashboard_tour.md), and [RUN_GUIDE.md](RUN_GUIDE.md).
+- See [MODEL_CARD.md](MODEL_CARD.md), [REPORT.md](REPORT.md), [docs/dashboard_tour.md](docs/dashboard_tour.md), and [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md).
 """
 
 
@@ -164,7 +198,7 @@ def build_report() -> str:
     return f"""# Technical Report: E-Commerce Purchase Intent Prediction using Explainable AI
 
 ## Abstract
-We build, calibrate, evaluate, and explain an end-to-end purchase-intent prediction system on `{dq['n_rows_clean']:,}` e-commerce sessions (`{eda['conversion_rate']:.2%}` purchase rate). After auditing and repairing the initial student baseline (`XGBoost` test PR-AUC `0.8574`, ROC-AUC `0.9710`), we conduct formal statistical EDA, data-driven feature ablation, imbalance and hyperparameter optimization, 5x3 repeated stratified cross-validation across 11 models and ensembles, isotonic probability calibration, and dual-stage evaluation with bootstrap confidence intervals. The final **`{meta['best_model']}`** model with **`{meta['calibration_method']}`** calibration achieves held-out test ROC-AUC **`{tm['roc_auc']:.4f}`**, PR-AUC **`{tm['pr_auc']:.4f}`**, and Brier score **`{tm['brier']:.4f}`**, capturing **`{tm['recall']:.1%}`** of buyers at the out-of-fold profit threshold (`{meta['threshold_profit']:.2f}`). Crucially, we uncover a strict structural and deployment-leakage risk around `PageValues` (`0` conversions across `{eda['pagevalues_investigation']['crosstab']['pagevalues_eq_0']['no_buy']:,}` zero-`PageValues` sessions) and deliver a companion **Early-Session Model** (test ROC-AUC **`{early.iloc[1]['roc_auc']:.4f}`**, PR-AUC **`{early.iloc[1]['pr_auc']:.4f}`**) that remains effective during the first 25%–50% of a visit.
+We build, calibrate, evaluate, and explain an end-to-end purchase-intent prediction system on `{dq['n_rows_clean']:,}` e-commerce sessions (`{eda['conversion_rate']:.2%}` purchase rate). After auditing and repairing the initial student baseline (`XGBoost` test PR-AUC `0.8574`, ROC-AUC `0.9710`), we conduct formal statistical EDA, data-driven feature ablation, imbalance and hyperparameter optimization, 5x3 repeated stratified cross-validation across 12 models and ensembles (Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, CatBoost, plus baselines and ensembles), isotonic probability calibration, and dual-stage evaluation with bootstrap confidence intervals. The final **`{meta['best_model']}`** model with **`{meta['calibration_method']}`** calibration achieves held-out test ROC-AUC **`{tm['roc_auc']:.4f}`**, PR-AUC **`{tm['pr_auc']:.4f}`**, and Brier score **`{tm['brier']:.4f}`**, capturing **`{tm['recall']:.1%}`** of buyers at the out-of-fold profit threshold (`{meta['threshold_profit']:.2f}`). Crucially, we uncover a strict structural and deployment-leakage risk around `PageValues` (`0` conversions across `{eda['pagevalues_investigation']['crosstab']['pagevalues_eq_0']['no_buy']:,}` zero-`PageValues` sessions) and deliver a companion **Early-Session Model** (test ROC-AUC **`{early.iloc[1]['roc_auc']:.4f}`**, PR-AUC **`{early.iloc[1]['pr_auc']:.4f}`**) that remains effective during the first 25%–50% of a visit.
 
 ---
 
@@ -259,14 +293,15 @@ Error analysis (`reports/error_analysis.json`, threshold `{err['threshold_used']
 
 ## 8. Engineering Architecture, API & Dashboard
 - Single leak-free scikit-learn `Pipeline` in training, batch CSV scoring, FastAPI (`/health`, `/predict`, `/predict_batch`, `/explain`), and modular Streamlit dashboard (`dashboard/views/`).
-- Automated quality checks: `23` pytest tests, `ruff` linting, GitHub Actions CI, JSONL experiment tracking (`reports/experiment_runs.jsonl`), and PSI drift monitoring.
+- Automated quality checks: `25` pytest tests, `ruff` linting + `black` format check, GitHub Actions CI (lint, format, tests, Docker build + `/health` smoke test), MLflow experiment tracking with a registered `PurchaseIntentModel` (plus a JSONL run log in `reports/experiment_runs.jsonl`), and PSI drift monitoring.
+- Deployment: one slim, non-root Docker image runs both services via `docker compose`; AWS ECR + ECS/EC2 steps in `docs/aws_deployment.md`.
 
 ---
 
 ## 9. Business Recommendations
 1. **Deploy dual-stage scoring**: use the Early-Session Model during the first 50% of a visit (`PageValues = 0`) and switch to the Full Model once revenue-page telemetry arrives.
 2. **Prioritise top 15% of sessions**: captures `{pk[(pk['model']=='Full Model') & (pk['top_k_pct']==15)]['recall_captured'].iloc[0]:.1%}` of buyers at `{pk[(pk['model']=='Full Model') & (pk['top_k_pct']==15)]['precision_at_k'].iloc[0]:.1%}` precision (`{pk[(pk['model']=='Full Model') & (pk['top_k_pct']==15)]['lift'].iloc[0]:.2f}x` lift).
-3. **Intervene on late-funnel cart abandoners**: target high-`PageValues`, high-`ExitRates` sessions (like our 220 FP profiles) with low-friction checkout nudges.
+3. **Intervene on late-funnel cart abandoners**: target high-`PageValues`, high-`ExitRates` sessions (like our {err['counts']['FP']} FP profiles) with low-friction checkout nudges.
 4. **Seasonality & New Visitors**: allocate campaign spend toward Nov/Dec/May and deploy onboarding incentives for `New_Visitor` traffic.
 
 ---
@@ -306,7 +341,13 @@ def build_model_card() -> str:
     cal_un = cal[cal["method"] == "uncalibrated"].iloc[0]
     cal_best = cal[cal["method"] == meta.get("calibration_method", "isotonic")].iloc[0]
     flagged = seg[seg["flagged_low_perf"] == True]  # noqa: E712
-    flagged_txt = ", ".join(f"`{r['segment_col']}={r['segment_val']}` (PR-AUC `{r['pr_auc']:.4f}`, n={r['n_sessions']})" for _, r in flagged.iterrows()) or "None"
+    flagged_txt = (
+        ", ".join(
+            f"`{r['segment_col']}={r['segment_val']}` (PR-AUC `{r['pr_auc']:.4f}`, n={r['n_sessions']})"
+            for _, r in flagged.iterrows()
+        )
+        or "None"
+    )
     vt_ret = seg[(seg["segment_col"] == "VisitorType") & (seg["segment_val"] == "Returning_Visitor")].iloc[0]
     vt_new = seg[(seg["segment_col"] == "VisitorType") & (seg["segment_val"] == "New_Visitor")].iloc[0]
     s50_early = sim[(sim["progress_pct"] == 50) & (sim["model"].str.contains("Early"))].iloc[0]

@@ -1,7 +1,7 @@
 # Technical Report: E-Commerce Purchase Intent Prediction using Explainable AI
 
 ## Abstract
-We build, calibrate, evaluate, and explain an end-to-end purchase-intent prediction system on `12,000` e-commerce sessions (`15.72%` purchase rate). After auditing and repairing the initial student baseline (`XGBoost` test PR-AUC `0.8574`, ROC-AUC `0.9710`), we conduct formal statistical EDA, data-driven feature ablation, imbalance and hyperparameter optimization, 5x3 repeated stratified cross-validation across 11 models and ensembles, isotonic probability calibration, and dual-stage evaluation with bootstrap confidence intervals. The final **`CatBoost`** model with **`isotonic`** calibration achieves held-out test ROC-AUC **`0.9728`**, PR-AUC **`0.8650`**, and Brier score **`0.0471`**, capturing **`93.6%`** of buyers at the out-of-fold profit threshold (`0.16`). Crucially, we uncover a strict structural and deployment-leakage risk around `PageValues` (`0` conversions across `6,612` zero-`PageValues` sessions) and deliver a companion **Early-Session Model** (test ROC-AUC **`0.8496`**, PR-AUC **`0.5596`**) that remains effective during the first 25%–50% of a visit.
+We build, calibrate, evaluate, and explain an end-to-end purchase-intent prediction system on `12,000` e-commerce sessions (`15.72%` purchase rate). After auditing and repairing the initial student baseline (`XGBoost` test PR-AUC `0.8574`, ROC-AUC `0.9710`), we conduct formal statistical EDA, data-driven feature ablation, imbalance and hyperparameter optimization, 5x3 repeated stratified cross-validation across 12 models and ensembles (Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM, CatBoost, plus baselines and ensembles), isotonic probability calibration, and dual-stage evaluation with bootstrap confidence intervals. The final **`CatBoost`** model with **`isotonic`** calibration achieves held-out test ROC-AUC **`0.9728`**, PR-AUC **`0.8650`**, and Brier score **`0.0471`**, capturing **`93.6%`** of buyers at the out-of-fold profit threshold (`0.16`). Crucially, we uncover a strict structural and deployment-leakage risk around `PageValues` (`0` conversions across `6,612` zero-`PageValues` sessions) and deliver a companion **Early-Session Model** (test ROC-AUC **`0.8496`**, PR-AUC **`0.5596`**) that remains effective during the first 25%–50% of a visit.
 
 ---
 
@@ -87,18 +87,18 @@ Using 5-fold CV strictly on the training split (`9,600` rows):
 
 | experiment | xgb_cv_pr_auc | xgb_cv_roc_auc | lr_cv_pr_auc | lr_cv_roc_auc | decision | xgb_delta_pr_auc | lr_delta_pr_auc |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Original baseline (all raw + Phase0 eng) | 0.8414 | 0.9667 | 0.8221 | 0.9644 | reference | 0.0 | 0.0 |
-| Drop ratios | 0.8439 | 0.9671 | 0.8215 | 0.9644 | ablation | 0.0025 | -0.0006 |
-| Drop totals + ExitBounceGap | 0.8423 | 0.9668 | 0.822 | 0.9644 | ablation | 0.0009 | -0.0001 |
-| Drop binary flags | 0.8445 | 0.9669 | 0.8222 | 0.9644 | ablation | 0.0032 | 0.0001 |
-| Drop all engineered features | 0.8436 | 0.9672 | 0.8212 | 0.9644 | ablation | 0.0023 | -0.0009 |
-| Drop log1p transform | 0.8414 | 0.9667 | 0.8076 | 0.9603 | ablation | 0.0 | -0.0145 |
-| Drop Weekend + SpecialDay | 0.8439 | 0.9669 | 0.8227 | 0.9645 | keep (pruned noise) | 0.0026 | 0.0006 |
-| Add interactions only | 0.8462 | 0.9673 | 0.8268 | 0.9648 | keep (adopted) | 0.0048 | 0.0047 |
-| Add depth bins (to baseline) | 0.8426 | 0.9668 | 0.8233 | 0.9646 | reject (negligible) | 0.0012 | 0.0012 |
-| Add cyclical month (to baseline) | 0.841 | 0.9666 | 0.8228 | 0.9645 | reject (negligible) | -0.0003 | 0.0007 |
-| Add fold TE+FE (TrafficType, Region) | 0.8418 | 0.9666 | 0.8228 | 0.9645 | reject (hurts XGB CV) | 0.0004 | 0.0007 |
-| Final selected (Drop Wk+SD + interactions) | 0.8462 | 0.9673 | 0.8268 | 0.9648 | selected | 0.0048 | 0.0047 |
+| Original baseline (all raw + Phase0 eng) | 0.8444 | 0.9668 | 0.8221 | 0.9644 | reference | 0.0 | 0.0 |
+| Drop ratios | 0.8453 | 0.9673 | 0.8215 | 0.9644 | ablation | 0.0009 | -0.0006 |
+| Drop totals + ExitBounceGap | 0.8448 | 0.9669 | 0.822 | 0.9644 | ablation | 0.0004 | -0.0001 |
+| Drop binary flags | 0.8435 | 0.9668 | 0.8222 | 0.9644 | ablation | -0.0009 | 0.0001 |
+| Drop all engineered features | 0.8431 | 0.967 | 0.8212 | 0.9644 | ablation | -0.0013 | -0.0009 |
+| Drop log1p transform | 0.8444 | 0.9668 | 0.8076 | 0.9603 | ablation | 0.0 | -0.0145 |
+| Drop Weekend + SpecialDay | 0.8438 | 0.9669 | 0.8227 | 0.9645 | keep (pruned noise) | -0.0006 | 0.0006 |
+| Add interactions only | 0.8447 | 0.9671 | 0.8268 | 0.9648 | keep (adopted) | 0.0003 | 0.0047 |
+| Add depth bins (to baseline) | 0.8444 | 0.9669 | 0.8233 | 0.9646 | reject (negligible) | -0.0 | 0.0012 |
+| Add cyclical month (to baseline) | 0.8445 | 0.9668 | 0.8228 | 0.9645 | reject (negligible) | 0.0001 | 0.0007 |
+| Add fold TE+FE (TrafficType, Region) | 0.8407 | 0.9663 | 0.8228 | 0.9645 | reject (hurts XGB CV) | -0.0037 | 0.0007 |
+| Final selected (Drop Wk+SD + interactions) | 0.8447 | 0.9671 | 0.8268 | 0.9648 | selected | 0.0003 | 0.0047 |
 
 ---
 
@@ -110,40 +110,42 @@ Using 5-fold CV strictly on the training split (`9,600` rows):
 | Logistic Regression | nan | 0.8338 | 0.0145 | 0.9653 | 0.756 |
 | Logistic Regression | Class Weights | 0.8268 | 0.015 | 0.9648 | 0.7227 |
 | Logistic Regression | SMOTE | 0.8239 | 0.0149 | 0.9644 | 0.7338 |
-| XGBoost | nan | 0.8505 | 0.0114 | 0.9689 | 0.7634 |
-| XGBoost | Class Weights | 0.852 | 0.0098 | 0.9687 | 0.7339 |
-| XGBoost | SMOTE | 0.8443 | 0.0111 | 0.9679 | 0.7626 |
+| XGBoost | nan | 0.8501 | 0.0118 | 0.9686 | 0.7645 |
+| XGBoost | Class Weights | 0.8514 | 0.012 | 0.9688 | 0.7349 |
+| XGBoost | SMOTE | 0.8447 | 0.0093 | 0.968 | 0.7655 |
 Class weighting outperformed SMOTE (`0.8520` vs `0.8441` on tuned XGBoost) without resampling complexity.
 
 ### 5.2 Model Comparison (5x3 Repeated Stratified CV & Held-Out Test)
 | model | cv_pr_auc | cv_pr_auc_std | cv_roc_auc | test_pr_auc | test_roc_auc | test_brier |
 | --- | --- | --- | --- | --- | --- | --- |
-| Stacking | 0.8514 | 0.0155 | 0.9686 | 0.8651 | 0.9726 | 0.0495 |
-| Soft Voting | 0.8511 | 0.0155 | 0.9686 | 0.8638 | 0.9724 | 0.0706 |
+| Stacking | 0.8512 | 0.0157 | 0.9687 | 0.866 | 0.9727 | 0.0495 |
+| Soft Voting | 0.8511 | 0.0156 | 0.9686 | 0.8651 | 0.9725 | 0.0705 |
 | CatBoost | 0.85 | 0.0155 | 0.9686 | 0.8643 | 0.9727 | 0.0729 |
-| XGBoost | 0.8497 | 0.0158 | 0.9683 | 0.8604 | 0.9721 | 0.0696 |
+| XGBoost | 0.85 | 0.0161 | 0.9684 | 0.8644 | 0.9724 | 0.0695 |
 | LightGBM | 0.849 | 0.0157 | 0.968 | 0.859 | 0.9717 | 0.0701 |
 | Random Forest | 0.8447 | 0.0146 | 0.9679 | 0.8425 | 0.9709 | 0.0518 |
 | HistGradientBoosting | 0.8379 | 0.0162 | 0.9652 | 0.8434 | 0.9691 | 0.0634 |
 | MLP Baseline | 0.836 | 0.0189 | 0.9641 | 0.8537 | 0.9703 | 0.0491 |
 | Logistic Regression | 0.8256 | 0.0184 | 0.9649 | 0.8234 | 0.9688 | 0.0767 |
+| Decision Tree | 0.806 | 0.0211 | 0.9552 | 0.8242 | 0.9591 | 0.08 |
 | Single-Feature (PageValues) | 0.7706 | 0.0243 | 0.9579 | 0.7609 | 0.9591 | 0.0781 |
 | Majority Dummy | 0.1572 | 0.0002 | 0.5 | 0.1571 | 0.5 | 0.1571 |
 
 ### 5.3 Paired Statistical Significance (`reports/model_pairwise_tests.csv`)
 | model_a | model_b | pr_auc_diff | corrected_t | p_corrected_ttest | p_wilcoxon | significant_05 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Stacking | CatBoost | 0.00136 | 1.0432 | 0.3145 | 0.0479 | False |
-| Soft Voting | CatBoost | 0.00107 | 0.6903 | 0.5013 | 0.1514 | False |
-| XGBoost | CatBoost | -0.00038 | -0.1884 | 0.8533 | 0.6788 | False |
+| Stacking | CatBoost | 0.00119 | 1.2562 | 0.2296 | 0.0215 | False |
+| Soft Voting | CatBoost | 0.00109 | 0.838 | 0.4161 | 0.1514 | False |
+| XGBoost | CatBoost | -1e-05 | -0.0052 | 0.9959 | 1.0 | False |
 | LightGBM | CatBoost | -0.00103 | -0.3841 | 0.7067 | 0.5995 | False |
 | Random Forest | CatBoost | -0.0053 | -1.3759 | 0.1905 | 0.0151 | False |
 | HistGradientBoosting | CatBoost | -0.01218 | -3.8461 | 0.0018 | 0.0001 | True |
 | MLP Baseline | CatBoost | -0.01407 | -2.431 | 0.0291 | 0.0003 | True |
 | Logistic Regression | CatBoost | -0.02441 | -4.7285 | 0.0003 | 0.0001 | True |
+| Decision Tree | CatBoost | -0.04402 | -5.9356 | 0.0 | 0.0001 | True |
 | Single-Feature (PageValues) | CatBoost | -0.07941 | -7.0434 | 0.0 | 0.0001 | True |
 | Majority Dummy | CatBoost | -0.69285 | -76.8804 | 0.0 | 0.0001 | True |
-Neither `Soft Voting` (`p = 0.5013`) nor `Stacking` (`p = 0.3145`) beat `CatBoost` significantly under the Nadeau-Bengio corrected resampled t-test, justifying selection of **`CatBoost`**.
+Neither `Soft Voting` (`p = 0.4161`) nor `Stacking` (`p = 0.2296`) beat `CatBoost` significantly under the Nadeau-Bengio corrected resampled t-test, justifying selection of **`CatBoost`**.
 
 ### 5.4 Probability Calibration (`reports/calibration_comparison.csv`)
 | method | oof_pr_auc | oof_roc_auc | oof_brier | oof_log_loss | oof_ece |
@@ -210,21 +212,22 @@ Error analysis (`reports/error_analysis.json`, threshold `0.16`): `TP=353`, `FP=
 
 ## 7. Explainable AI & Consistency
 - **Global Consistency**: SHAP vs Permutation Importance Spearman $\rho = 0.9107$ ($p = 0.000002$).
-- **LIME vs SHAP Agreement**: Spearman $\rho$ across TP/TN/FP/FN ranges from `0.444` to `0.753`; LIME 5-seed top-5 Jaccard stability = `0.7500`.
+- **LIME vs SHAP Agreement**: Spearman $\rho$ across TP/TN/FP/FN ranges from `0.419` to `0.736`; LIME 5-seed top-5 Jaccard stability = `0.7500`.
 - **Actionable Counterfactuals**: On the sample non-buyer (`p=0.0090`), raising `PageValues` from `3.661152` to `18.0` crosses the threshold (`p=0.2542`) while keeping all fixed attributes unchanged.
 
 ---
 
 ## 8. Engineering Architecture, API & Dashboard
 - Single leak-free scikit-learn `Pipeline` in training, batch CSV scoring, FastAPI (`/health`, `/predict`, `/predict_batch`, `/explain`), and modular Streamlit dashboard (`dashboard/views/`).
-- Automated quality checks: `23` pytest tests, `ruff` linting, GitHub Actions CI, JSONL experiment tracking (`reports/experiment_runs.jsonl`), and PSI drift monitoring.
+- Automated quality checks: `25` pytest tests, `ruff` linting + `black` format check, GitHub Actions CI (lint, format, tests, Docker build + `/health` smoke test), MLflow experiment tracking with a registered `PurchaseIntentModel` (plus a JSONL run log in `reports/experiment_runs.jsonl`), and PSI drift monitoring.
+- Deployment: one slim, non-root Docker image runs both services via `docker compose`; AWS ECR + ECS/EC2 steps in `docs/aws_deployment.md`.
 
 ---
 
 ## 9. Business Recommendations
 1. **Deploy dual-stage scoring**: use the Early-Session Model during the first 50% of a visit (`PageValues = 0`) and switch to the Full Model once revenue-page telemetry arrives.
 2. **Prioritise top 15% of sessions**: captures `76.7%` of buyers at `80.3%` precision (`5.11x` lift).
-3. **Intervene on late-funnel cart abandoners**: target high-`PageValues`, high-`ExitRates` sessions (like our 220 FP profiles) with low-friction checkout nudges.
+3. **Intervene on late-funnel cart abandoners**: target high-`PageValues`, high-`ExitRates` sessions (like our 223 FP profiles) with low-friction checkout nudges.
 4. **Seasonality & New Visitors**: allocate campaign spend toward Nov/Dec/May and deploy onboarding incentives for `New_Visitor` traffic.
 
 ---

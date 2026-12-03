@@ -7,3 +7,7 @@ __pycache__/
 .ipynb_checkpoints/
 catboost_info/
 *.zip
+mlruns/
+mlflow.db
+.env
+Claude outputs/

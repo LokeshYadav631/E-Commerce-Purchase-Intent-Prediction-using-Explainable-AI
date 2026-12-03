@@ -23,7 +23,7 @@
 | **F1 @ profit threshold** | `0.7408` (`[0.7063, 0.7712]`) | `0.5619` (`[0.5196, 0.6000]`) |
 | **Accuracy @ profit threshold** | `0.8971` (`[0.8842, 0.9088]`) | `0.8362` (`[0.8208, 0.8521]`) |
 
-- **5x3 Repeated Stratified CV**: `CatBoost` achieved PR-AUC `0.8500 +/- 0.0155` and ROC-AUC `0.9686`. Neither `Soft Voting` (`p = 0.5013`) nor `Stacking` (`p = 0.3145`) outperformed it significantly.
+- **5x3 Repeated Stratified CV**: `CatBoost` achieved PR-AUC `0.8500 +/- 0.0155` and ROC-AUC `0.9686`. Neither `Soft Voting` (`p = 0.4161`) nor `Stacking` (`p = 0.2296`) outperformed it significantly.
 - **Calibration (Train OOF)**: `isotonic` calibration reduced Brier score from `0.0758` to `0.0513`, log loss from `0.2308` to `0.1636`, and ECE from `0.0848` to `0.0039`.
 
 ## 4. Segment Analysis & Fairness / Privacy Considerations

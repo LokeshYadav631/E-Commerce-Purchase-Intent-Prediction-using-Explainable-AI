@@ -1,4 +1,5 @@
 """Cached loaders, validation helpers, and PSI drift utilities for the Streamlit dashboard."""
+
 import json
 from typing import Tuple
 
@@ -70,12 +71,37 @@ def psi_table(ref_df: pd.DataFrame, cur_df: pd.DataFrame) -> pd.DataFrame:
     for f in features:
         if f in ref_df.columns and f in cur_df.columns:
             psi = compute_psi(ref_df[f].values, cur_df[f].values)
-            status = "Significant drift (>=0.25)" if psi >= 0.25 else "Moderate shift (0.10-0.25)" if psi >= 0.10 else "Stable (<0.10)"
-            rows.append({
-                "feature": f,
-                "ref_mean": round(float(ref_df[f].mean()), 3),
-                "current_mean": round(float(cur_df[f].mean()), 3),
-                "psi": round(psi, 4),
-                "status": status,
-            })
+            status = (
+                "Significant drift (>=0.25)" if psi >= 0.25 else "Moderate shift (0.10-0.25)" if psi >= 0.10 else "Stable (<0.10)"
+            )
+            rows.append(
+                {
+                    "feature": f,
+                    "ref_mean": round(float(ref_df[f].mean()), 3),
+                    "current_mean": round(float(cur_df[f].mean()), 3),
+                    "psi": round(psi, 4),
+                    "status": status,
+                }
+            )
     return pd.DataFrame(rows).sort_values("psi", ascending=False).reset_index(drop=True)
+
+
+@st.cache_resource
+def get_early_model():
+    """Early-session pipeline (trained without PageValues) - for comparing scores before checkout telemetry exists."""
+    import joblib
+
+    path = config.MODEL_DIR / "early_session_model.joblib"
+    return joblib.load(path) if path.exists() else None
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def api_status(url: str = "http://localhost:8000/health") -> bool:
+    """True when the FastAPI service answers /health (checked at most every 30 s)."""
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=0.6) as r:  # noqa: S310 - fixed local URL
+            return r.status == 200
+    except Exception:  # service not running is a normal state for the dashboard
+        return False

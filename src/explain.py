@@ -1,11 +1,13 @@
 """Step 7 - Explainable AI: SHAP (global, dependence, interaction, local), LIME + stability,
 counterfactuals, consistency checks, and occlusion fallback."""
+
 import json
 import logging
 from typing import Callable, Optional, Tuple
 
 import joblib
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -19,11 +21,13 @@ logger = logging.getLogger(__name__)
 
 try:
     import shap
+
     HAS_SHAP = True
 except ImportError:
     HAS_SHAP = False
 try:
     from lime.lime_tabular import LimeTabularExplainer
+
     HAS_LIME = True
 except ImportError:
     HAS_LIME = False
@@ -109,16 +113,19 @@ def occlusion_local(pipe, row: pd.DataFrame, baseline: dict, top_k: int = 8) -> 
     for i, col in enumerate(config.RAW_FEATURE_COLS):
         variants.loc[i, col] = baseline[col]
     p_alt = pipe.predict_proba(variants)[:, 1]
-    df = pd.DataFrame({
-        "feature": config.RAW_FEATURE_COLS,
-        "value": [row.iloc[0][c] for c in config.RAW_FEATURE_COLS],
-        "contribution": p0 - p_alt,
-    })
+    df = pd.DataFrame(
+        {
+            "feature": config.RAW_FEATURE_COLS,
+            "value": [row.iloc[0][c] for c in config.RAW_FEATURE_COLS],
+            "contribution": p0 - p_alt,
+        }
+    )
     return df.reindex(df["contribution"].abs().sort_values(ascending=False).index).head(top_k).reset_index(drop=True)
 
 
-def lime_local(pipe, row: pd.DataFrame, background: pd.DataFrame, num_features: int = 8,
-               seed: int = config.RANDOM_STATE) -> pd.DataFrame:
+def lime_local(
+    pipe, row: pd.DataFrame, background: pd.DataFrame, num_features: int = 8, seed: int = config.RANDOM_STATE
+) -> pd.DataFrame:
     """LIME explanation handling both numeric matrices and DataFrames with native string categories."""
     if not HAS_LIME:
         raise ImportError("lime is not installed: pip install lime")
@@ -155,17 +162,26 @@ def lime_local(pipe, row: pd.DataFrame, background: pd.DataFrame, num_features: 
             return pipe.named_steps["clf"].predict_proba(df_p)
 
         ex = LimeTabularExplainer(
-            Xb_num, feature_names=list(names), class_names=["No purchase", "Purchase"],
-            categorical_features=cat_idx, categorical_names=cat_names,
-            mode="classification", discretize_continuous=True, random_state=seed,
+            Xb_num,
+            feature_names=list(names),
+            class_names=["No purchase", "Purchase"],
+            categorical_features=cat_idx,
+            categorical_names=cat_names,
+            mode="classification",
+            discretize_continuous=True,
+            random_state=seed,
         )
         exp = ex.explain_instance(xr_num[0], predict_fn, num_features=num_features)
     else:
         Xb = np.asarray(Xb_obj, dtype=float)
         xr = np.asarray(xr_obj, dtype=float)
         ex = LimeTabularExplainer(
-            Xb, feature_names=list(names), class_names=["No purchase", "Purchase"],
-            mode="classification", discretize_continuous=True, random_state=seed,
+            Xb,
+            feature_names=list(names),
+            class_names=["No purchase", "Purchase"],
+            mode="classification",
+            discretize_continuous=True,
+            random_state=seed,
         )
         exp = ex.explain_instance(xr[0], pipe.named_steps["clf"].predict_proba, num_features=num_features)
 
@@ -187,16 +203,25 @@ def counterfactual_local(pipe, row: pd.DataFrame, threshold: float) -> dict:
     """
     base_prob = float(pipe.predict_proba(row)[0, 1])
     if base_prob >= threshold:
-        return {"already_above_threshold": True, "achievable": True, "original_probability": base_prob,
-                "new_probability": base_prob, "changes": [], "fixed_features": FIXED_FEATURES}
+        return {
+            "already_above_threshold": True,
+            "achievable": True,
+            "original_probability": base_prob,
+            "new_probability": base_prob,
+            "changes": [],
+            "fixed_features": FIXED_FEATURES,
+        }
 
     r0 = row.iloc[0].to_dict()
     candidates = []
 
     # Single-feature and realistic coordinated grid of actionable nudges
     pv_targets = [v for v in (3.5, 6.0, 10.0, 18.0, 30.0, 50.0) if v > float(r0["PageValues"])]
-    pr_targets = [v for v in (max(5, int(r0["ProductRelated"]) + 5), max(15, int(r0["ProductRelated"]) + 15), 30, 50, 80)
-                  if v > float(r0["ProductRelated"])]
+    pr_targets = [
+        v
+        for v in (max(5, int(r0["ProductRelated"]) + 5), max(15, int(r0["ProductRelated"]) + 15), 30, 50, 80)
+        if v > float(r0["ProductRelated"])
+    ]
     exit_targets = [v for v in (round(float(r0["ExitRates"]) * 0.5, 4), 0.02, 0.01, 0.005) if v < float(r0["ExitRates"])]
 
     # 1. Single actionable feature changes
@@ -209,12 +234,16 @@ def counterfactual_local(pipe, row: pd.DataFrame, threshold: float) -> dict:
         ratio = pr / max(float(r0["ProductRelated"]), 1.0)
         c["ProductRelated"] = pr
         c["ProductRelated_Duration"] = round(max(float(r0["ProductRelated_Duration"]) * ratio, pr * 25.0), 1)
-        candidates.append((
-            [("ProductRelated", r0["ProductRelated"], pr),
-             ("ProductRelated_Duration", round(float(r0["ProductRelated_Duration"]), 1), c["ProductRelated_Duration"])],
-            c,
-            abs(pr - float(r0["ProductRelated"])) / 40.0 + 0.1,
-        ))
+        candidates.append(
+            (
+                [
+                    ("ProductRelated", r0["ProductRelated"], pr),
+                    ("ProductRelated_Duration", round(float(r0["ProductRelated_Duration"]), 1), c["ProductRelated_Duration"]),
+                ],
+                c,
+                abs(pr - float(r0["ProductRelated"])) / 40.0 + 0.1,
+            )
+        )
     for ex in exit_targets:
         c = dict(r0)
         c["ExitRates"] = ex
@@ -229,7 +258,9 @@ def counterfactual_local(pipe, row: pd.DataFrame, threshold: float) -> dict:
             c["ExitRates"] = ex
             c["BounceRates"] = min(float(r0["BounceRates"]), ex)
             cost = abs(pv - float(r0["PageValues"])) / 40.0 + abs(float(r0["ExitRates"]) - ex) / 0.05 + 0.15
-            candidates.append(([("PageValues", r0["PageValues"], pv), ("ExitRates", round(float(r0["ExitRates"]), 4), ex)], c, cost))
+            candidates.append(
+                ([("PageValues", r0["PageValues"], pv), ("ExitRates", round(float(r0["ExitRates"]), 4), ex)], c, cost)
+            )
         for pr in pr_targets[:3]:
             c = dict(r0)
             c["PageValues"] = pv
@@ -239,8 +270,14 @@ def counterfactual_local(pipe, row: pd.DataFrame, threshold: float) -> dict:
             candidates.append(([("PageValues", r0["PageValues"], pv), ("ProductRelated", r0["ProductRelated"], pr)], c, cost))
 
     if not candidates:
-        return {"already_above_threshold": False, "achievable": False, "original_probability": base_prob,
-                "new_probability": base_prob, "changes": [], "fixed_features": FIXED_FEATURES}
+        return {
+            "already_above_threshold": False,
+            "achievable": False,
+            "original_probability": base_prob,
+            "new_probability": base_prob,
+            "changes": [],
+            "fixed_features": FIXED_FEATURES,
+        }
 
     df_cand = pd.DataFrame([cand[1] for cand in candidates])[config.RAW_FEATURE_COLS]
     probs = pipe.predict_proba(df_cand)[:, 1]
@@ -315,9 +352,11 @@ def generate_global_explanations() -> None:
         else:
             Xs_num = np.asarray(Xs_t_obj, dtype=float)
 
-        shap_imp = pd.DataFrame({"feature": names, "mean_abs_shap": np.abs(sv).mean(0)}).sort_values(
-            "mean_abs_shap", ascending=False
-        ).reset_index(drop=True)
+        shap_imp = (
+            pd.DataFrame({"feature": names, "mean_abs_shap": np.abs(sv).mean(0)})
+            .sort_values("mean_abs_shap", ascending=False)
+            .reset_index(drop=True)
+        )
         shap_imp.to_csv(config.REPORT_DIR / "shap_global_importance.csv", index=False)
 
         shap.summary_plot(sv, Xs_num, feature_names=list(names), show=False, max_display=15)
@@ -397,7 +436,11 @@ def generate_global_explanations() -> None:
     lime_vs_shap = []
     for tag, idx in picks.items():
         row = X.loc[[idx]].reset_index(drop=True)
-        loc = shap_local(pipe, fn, row, top_k=10) if fn is not None else occlusion_local(pipe, row, meta["baseline_session"], top_k=10)
+        loc = (
+            shap_local(pipe, fn, row, top_k=10)
+            if fn is not None
+            else occlusion_local(pipe, row, meta["baseline_session"], top_k=10)
+        )
         p_val = float(test.loc[idx, "proba"])
         act_val = int(test.loc[idx, config.TARGET])
         out[tag] = {
@@ -417,7 +460,9 @@ def generate_global_explanations() -> None:
             lime_agg = lime_df.groupby("feat")["weight"].sum()
             shap_full = shap_local(pipe, fn, row, top_k=len(names)).set_index("feature")["contribution"]
             common = [f for f in shap_full.index if f in lime_agg.index]
-            rho, pval = stats.spearmanr(shap_full.loc[common].abs(), lime_agg.loc[common].abs()) if len(common) > 3 else (0.0, 1.0)
+            rho, pval = (
+                stats.spearmanr(shap_full.loc[common].abs(), lime_agg.loc[common].abs()) if len(common) > 3 else (0.0, 1.0)
+            )
             lime_vs_shap.append({"case": tag, "spearman_abs_corr": round(float(rho), 4), "p_value": round(float(pval), 4)})
 
     (config.REPORT_DIR / "sample_local_explanations.json").write_text(json.dumps(out, indent=2, default=str))
@@ -428,12 +473,15 @@ def generate_global_explanations() -> None:
         high_row = X.loc[[picks["tp"]]].reset_index(drop=True)
         lime_df = lime_local(pipe, high_row, bg, num_features=8)
         (config.REPORT_DIR / "sample_lime_explanation.json").write_text(
-            json.dumps({"probability": float(test.loc[picks["tp"], "proba"]),
-                        "rules": lime_df.round(4).to_dict("records")}, indent=2)
+            json.dumps(
+                {"probability": float(test.loc[picks["tp"], "proba"]), "rules": lime_df.round(4).to_dict("records")}, indent=2
+            )
         )
-        _bar(lime_df.rename(columns={"rule": "feature", "weight": "contribution"}),
-             f"LIME local explanation (p={test.loc[picks['tp'], 'proba']:.2f})",
-             "xai_04_lime_sample.png")
+        _bar(
+            lime_df.rename(columns={"rule": "feature", "weight": "contribution"}),
+            f"LIME local explanation (p={test.loc[picks['tp'], 'proba']:.2f})",
+            "xai_04_lime_sample.png",
+        )
 
         # LIME stability across 5 seeds on the borderline session
         b_row = X.loc[[picks["borderline"]]].reset_index(drop=True)

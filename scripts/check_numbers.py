@@ -1,4 +1,5 @@
 """Verify that every key metric in README.md, REPORT.md, and MODEL_CARD.md matches generated artifacts."""
+
 import json
 import sys
 from pathlib import Path
