@@ -1,0 +1,7 @@
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.6
+black==26.10.1
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0

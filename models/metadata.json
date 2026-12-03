@@ -1,0 +1,147 @@
+{
+  "best_model": "CatBoost",
+  "best_single_model": "CatBoost",
+  "calibration_method": "isotonic",
+  "best_params": {
+    "iterations": 272,
+    "learning_rate": 0.036400297005272864,
+    "depth": 3,
+    "l2_leaf_reg": 2.6969628335735174
+  },
+  "threshold_profit": 0.16,
+  "threshold_f1": 0.3279562043795621,
+  "early_session_threshold_profit": 0.22,
+  "business_assumptions": {
+    "value": 40.0,
+    "cost": 2.0,
+    "success": 0.25
+  },
+  "test_metrics": {
+    "at_0.5": {
+      "accuracy": 0.9341666666666667,
+      "precision": 0.8033240997229917,
+      "recall": 0.7692307692307693,
+      "f1": 0.7859078590785907,
+      "roc_auc": 0.9728237995151252,
+      "pr_auc": 0.8650007311344934,
+      "brier": 0.04714197302617726,
+      "log_loss": 0.15331921464650775
+    },
+    "at_f1_threshold": {
+      "accuracy": 0.9258333333333333,
+      "precision": 0.714902807775378,
+      "recall": 0.8779840848806366,
+      "f1": 0.7880952380952381,
+      "roc_auc": 0.9728237995151252,
+      "pr_auc": 0.8650007311344934,
+      "brier": 0.04714197302617726,
+      "log_loss": 0.15331921464650775
+    },
+    "at_profit_threshold": {
+      "accuracy": 0.8970833333333333,
+      "precision": 0.6128472222222222,
+      "recall": 0.9363395225464191,
+      "f1": 0.7408184679958028,
+      "roc_auc": 0.9728237995151252,
+      "pr_auc": 0.8650007311344934,
+      "brier": 0.04714197302617726,
+      "log_loss": 0.15331921464650775
+    }
+  },
+  "early_session_test_metrics": {
+    "accuracy": 0.83625,
+    "precision": 0.4846153846153846,
+    "recall": 0.6684350132625995,
+    "f1": 0.5618729096989966,
+    "roc_auc": 0.8495832410043125,
+    "pr_auc": 0.5595994586319786,
+    "brier": 0.09510710853726892,
+    "log_loss": 0.3164887241914537
+  },
+  "confusion_matrix_profit_threshold": [
+    [
+      1800,
+      223
+    ],
+    [
+      24,
+      353
+    ]
+  ],
+  "majority_class_accuracy": 0.8429166666666666,
+  "pagevalues_ablation": {
+    "with_PageValues": {
+      "roc_auc": 0.9728237995151252,
+      "pr_auc": 0.8650007311344934,
+      "brier": 0.04714197302617726
+    },
+    "without_PageValues": {
+      "roc_auc": 0.8495832410043125,
+      "pr_auc": 0.5595994586319786,
+      "brier": 0.09510710853726892
+    }
+  },
+  "calibration_oof": [
+    {
+      "method": "uncalibrated",
+      "oof_pr_auc": 0.84915,
+      "oof_roc_auc": 0.96858,
+      "oof_brier": 0.07582,
+      "oof_log_loss": 0.23077,
+      "oof_ece": 0.08478
+    },
+    {
+      "method": "sigmoid",
+      "oof_pr_auc": 0.85066,
+      "oof_roc_auc": 0.96864,
+      "oof_brier": 0.05373,
+      "oof_log_loss": 0.17399,
+      "oof_ece": 0.01863
+    },
+    {
+      "method": "isotonic",
+      "oof_pr_auc": 0.85028,
+      "oof_roc_auc": 0.96842,
+      "oof_brier": 0.0513,
+      "oof_log_loss": 0.16361,
+      "oof_ece": 0.00391
+    }
+  ],
+  "baseline_session": {
+    "Administrative": 2.0,
+    "Administrative_Duration": 28.511249999999997,
+    "Informational": 0.0,
+    "Informational_Duration": 0.0,
+    "ProductRelated": 17.0,
+    "ProductRelated_Duration": 499.42584999999997,
+    "BounceRates": 0.0200645,
+    "ExitRates": 0.0537575,
+    "PageValues": 0.0,
+    "SpecialDay": 0.0,
+    "Month": "May",
+    "OperatingSystems": "1",
+    "Browser": "1",
+    "Region": "1",
+    "TrafficType": "7",
+    "VisitorType": "Returning_Visitor",
+    "Weekend": 0.0
+  },
+  "n_train": 9600,
+  "n_test": 2400,
+  "training_date": "2026-12-03T19:54:34.052561+00:00",
+  "data_hash": "14acae89e75a470013069940ff1be1ffbd64617284f92ce1f22202491299181b",
+  "library_versions": {
+    "python": "3.13.3",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "optuna": "5.1.0",
+    "joblib": "1.6.0",
+    "shap": "0.54.1",
+    "lime": "0.2.0.1"
+  },
+  "xgboost_available": true
+}

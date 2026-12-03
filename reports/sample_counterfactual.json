@@ -1,0 +1,26 @@
+{
+  "already_above_threshold": false,
+  "achievable": true,
+  "original_probability": 0.008961038961038961,
+  "new_probability": 0.2542103330877178,
+  "changes": [
+    {
+      "feature": "PageValues",
+      "from": 3.661152,
+      "to": 18.0
+    }
+  ],
+  "fixed_features": [
+    "Administrative_Duration",
+    "Informational",
+    "Informational_Duration",
+    "SpecialDay",
+    "Month",
+    "OperatingSystems",
+    "Browser",
+    "Region",
+    "TrafficType",
+    "VisitorType",
+    "Weekend"
+  ]
+}

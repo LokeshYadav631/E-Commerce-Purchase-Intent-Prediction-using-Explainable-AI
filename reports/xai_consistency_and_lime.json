@@ -1,0 +1,78 @@
+{
+  "lime_vs_shap_local": [
+    {
+      "case": "tp",
+      "spearman_abs_corr": 0.7534,
+      "p_value": 0.0
+    },
+    {
+      "case": "tn",
+      "spearman_abs_corr": 0.5946,
+      "p_value": 0.0011
+    },
+    {
+      "case": "fp",
+      "spearman_abs_corr": 0.7357,
+      "p_value": 0.0
+    },
+    {
+      "case": "fn",
+      "spearman_abs_corr": 0.4444,
+      "p_value": 0.0202
+    }
+  ],
+  "lime_stability_top5_jaccard_mean": 0.75,
+  "lime_top5_by_seed": [
+    [
+      "PageValueXProducts",
+      "PageValues",
+      "HasPageValue",
+      "ValuePerExit",
+      "Month"
+    ],
+    [
+      "PageValueXProducts",
+      "PageValues",
+      "HasPageValue",
+      "ValuePerExit",
+      "ProductRelated"
+    ],
+    [
+      "PageValueXProducts",
+      "PageValues",
+      "HasPageValue",
+      "ValuePerExit",
+      "Month"
+    ],
+    [
+      "PageValueXProducts",
+      "PageValues",
+      "HasPageValue",
+      "ValuePerExit",
+      "ProductRelated"
+    ],
+    [
+      "PageValueXProducts",
+      "PageValues",
+      "HasPageValue",
+      "ValuePerExit",
+      "TotalPages"
+    ]
+  ],
+  "shap_vs_permutation_spearman": 0.9107,
+  "shap_vs_permutation_p": 2e-06,
+  "top5_shap": [
+    "PageValues",
+    "PageValueXProducts",
+    "HasPageValue",
+    "ValuePerExit",
+    "TotalPages"
+  ],
+  "top5_permutation": [
+    "PageValues",
+    "ProductRelated",
+    "ExitRates",
+    "BounceRates",
+    "OperatingSystems"
+  ]
+}

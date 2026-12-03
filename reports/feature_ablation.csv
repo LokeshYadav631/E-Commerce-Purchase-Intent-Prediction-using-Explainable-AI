@@ -1,0 +1,13 @@
+experiment,xgb_cv_pr_auc,xgb_cv_roc_auc,lr_cv_pr_auc,lr_cv_roc_auc,decision,xgb_delta_pr_auc,lr_delta_pr_auc
+Original baseline (all raw + Phase0 eng),0.8414,0.9667,0.8221,0.9644,reference,0.0,0.0
+Drop ratios,0.8439,0.9671,0.8215,0.9644,ablation,0.0025,-0.0006
+Drop totals + ExitBounceGap,0.8423,0.9668,0.822,0.9644,ablation,0.0009,-0.0001
+Drop binary flags,0.8445,0.9669,0.8222,0.9644,ablation,0.0032,0.0001
+Drop all engineered features,0.8436,0.9672,0.8212,0.9644,ablation,0.0023,-0.0009
+Drop log1p transform,0.8414,0.9667,0.8076,0.9603,ablation,0.0,-0.0145
+Drop Weekend + SpecialDay,0.8439,0.9669,0.8227,0.9645,keep (pruned noise),0.0026,0.0006
+Add interactions only,0.8462,0.9673,0.8268,0.9648,keep (adopted),0.0048,0.0047
+Add depth bins (to baseline),0.8426,0.9668,0.8233,0.9646,reject (negligible),0.0012,0.0012
+Add cyclical month (to baseline),0.841,0.9666,0.8228,0.9645,reject (negligible),-0.0003,0.0007
+"Add fold TE+FE (TrafficType, Region)",0.8418,0.9666,0.8228,0.9645,reject (hurts XGB CV),0.0004,0.0007
+Final selected (Drop Wk+SD + interactions),0.8462,0.9673,0.8268,0.9648,selected,0.0048,0.0047

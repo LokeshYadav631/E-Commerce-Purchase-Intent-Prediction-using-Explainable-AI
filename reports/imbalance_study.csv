@@ -1,0 +1,7 @@
+model,strategy,cv_pr_auc,cv_pr_auc_std,cv_roc_auc,cv_f1
+Logistic Regression,None,0.8338,0.0145,0.9653,0.756
+Logistic Regression,Class Weights,0.8268,0.015,0.9648,0.7227
+Logistic Regression,SMOTE,0.8239,0.0149,0.9644,0.7338
+XGBoost,None,0.8505,0.0114,0.9689,0.7634
+XGBoost,Class Weights,0.852,0.0098,0.9687,0.7339
+XGBoost,SMOTE,0.8443,0.0111,0.9679,0.7626

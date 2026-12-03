@@ -1,0 +1,13 @@
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+exclude = ["venv", ".venv", "__pycache__", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E402", "E501", "E701", "E702"]
+
+[tool.black]
+line-length = 130
+target-version = ["py312"]
+extend-exclude = "venv|\\.venv|notebooks"

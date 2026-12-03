@@ -1,0 +1,735 @@
+{
+  "n_sessions": 12000,
+  "conversion_rate": 0.15716666666666668,
+  "data_quality_summary": {
+    "n_rows_raw": 12000,
+    "n_rows_clean": 12000,
+    "n_duplicates_removed": 0,
+    "total_missing_cells": 0,
+    "constant_columns": [],
+    "n_rare_categories_lt_1pct": 2
+  },
+  "conversion_by_month": {
+    "Feb": 0.1008,
+    "Mar": 0.1387,
+    "May": 0.1708,
+    "June": 0.0987,
+    "Jul": 0.125,
+    "Aug": 0.1283,
+    "Sep": 0.1183,
+    "Oct": 0.1365,
+    "Nov": 0.2,
+    "Dec": 0.1794
+  },
+  "conversion_by_visitor_type": {
+    "New_Visitor": 0.1017,
+    "Other": 0.1504,
+    "Returning_Visitor": 0.1657
+  },
+  "means_by_outcome": {
+    "0": {
+      "Administrative": 1.787,
+      "Administrative_Duration": 40.403,
+      "Informational": 0.518,
+      "Informational_Duration": 12.775,
+      "ProductRelated": 17.114,
+      "ProductRelated_Duration": 624.718,
+      "BounceRates": 0.023,
+      "ExitRates": 0.058,
+      "PageValues": 5.081,
+      "SpecialDay": 0.061
+    },
+    "1": {
+      "Administrative": 2.434,
+      "Administrative_Duration": 52.546,
+      "Informational": 0.696,
+      "Informational_Duration": 17.698,
+      "ProductRelated": 34.409,
+      "ProductRelated_Duration": 1250.67,
+      "BounceRates": 0.01,
+      "ExitRates": 0.031,
+      "PageValues": 50.562,
+      "SpecialDay": 0.063
+    }
+  },
+  "conv_when_pagevalue_zero": 0.0,
+  "conv_when_pagevalue_positive": 0.3500371195248701,
+  "share_pagevalue_zero": 0.551,
+  "pagevalues_investigation": {
+    "crosstab": {
+      "pagevalues_eq_0": {
+        "no_buy": 6612,
+        "buy": 0
+      },
+      "pagevalues_gt_0": {
+        "no_buy": 3502,
+        "buy": 1886
+      }
+    },
+    "buyers_positive_pv_stats": {
+      "count": 1886,
+      "min": 3.00303,
+      "median": 39.4875765,
+      "mean": 50.56202477147402,
+      "max": 418.113564
+    },
+    "nonbuyers_positive_pv_stats": {
+      "count": 3502,
+      "min": 0.315402,
+      "median": 8.935862499999999,
+      "mean": 14.67506006653341,
+      "max": 268.212992
+    },
+    "bins": [
+      {
+        "PageValues_bin": "0",
+        "sessions": 6612,
+        "buyers": 0,
+        "conversion_rate": 0.0
+      },
+      {
+        "PageValues_bin": "(0, 5]",
+        "sessions": 977,
+        "buyers": 9,
+        "conversion_rate": 0.0092
+      },
+      {
+        "PageValues_bin": "(5, 15]",
+        "sessions": 1622,
+        "buyers": 179,
+        "conversion_rate": 0.1104
+      },
+      {
+        "PageValues_bin": "(15, 30]",
+        "sessions": 1178,
+        "buyers": 494,
+        "conversion_rate": 0.4194
+      },
+      {
+        "PageValues_bin": "(30, 60]",
+        "sessions": 989,
+        "buyers": 681,
+        "conversion_rate": 0.6886
+      },
+      {
+        "PageValues_bin": "> 60",
+        "sessions": 622,
+        "buyers": 523,
+        "conversion_rate": 0.8408
+      }
+    ],
+    "assessment": "Structural property + deployment leakage risk (with a strict threshold rule): In Google Analytics, PageValues measures historical transaction revenue of pages visited before checkout. Here 0 of 6,612 sessions with PageValues == 0 converted, and the minimum PageValues among all 1,886 buyers is 3.003. In live early-session scoring before a visitor reaches cart/checkout, PageValues is 0 or unavailable, causing severe train-serve mismatch unless a separate no-PageValues model is used."
+  },
+  "conversion_by_exitrate_quintile": {
+    "(-0.001, 0.031]": 0.415,
+    "(0.031, 0.0472]": 0.1929,
+    "(0.0472, 0.0604]": 0.1075,
+    "(0.0604, 0.0766]": 0.0483,
+    "(0.0766, 0.158]": 0.0221
+  },
+  "conversion_by_traffic_type_top8": {
+    "7": 0.1573,
+    "20": 0.1685,
+    "19": 0.1536,
+    "18": 0.2144,
+    "2": 0.1399,
+    "12": 0.1496,
+    "1": 0.1585,
+    "15": 0.1438
+  },
+  "conversion_weekend": {
+    "0": 0.1576,
+    "1": 0.1557
+  },
+  "conversion_specialday_gt0": 0.16319733555370525,
+  "conversion_specialday_0": 0.1564959718492453,
+  "corr_with_target": {
+    "PageValues": 0.64,
+    "ProductRelated": 0.478,
+    "ProductRelated_Duration": 0.298,
+    "Administrative": 0.161,
+    "Administrative_Duration": 0.09,
+    "Informational": 0.086,
+    "Informational_Duration": 0.071,
+    "SpecialDay": 0.004,
+    "Weekend": -0.002,
+    "BounceRates": -0.301,
+    "ExitRates": -0.381
+  },
+  "conversion_by_product_pages": {
+    "(-1, 5]": 0.0081,
+    "(5, 10]": 0.0297,
+    "(10, 20]": 0.0723,
+    "(20, 40]": 0.2587,
+    "(40, 80]": 0.6299,
+    "(80, 1000]": 0.9615
+  },
+  "statistical_tests": [
+    {
+      "feature": "PageValues",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 18277501.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.916382,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "ProductRelated",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 15739777.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.650304,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "ExitRates",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 3829965.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": -0.598431,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "BounceRates",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 4746537.5,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": -0.502329,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "ProductRelated_Duration",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 13940120.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.461611,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "Administrative",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 11784032.5,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.235547,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "Administrative_Duration",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 11226510.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.177091,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "Informational",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 10636375.0,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.115216,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "Informational_Duration",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 10638159.5,
+      "dof": NaN,
+      "p_value": 0.0,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.115403,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "Month",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 84.897167,
+      "dof": 9.0,
+      "p_value": 0.0,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.084112,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "VisitorType",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 42.057015,
+      "dof": 2.0,
+      "p_value": 0.0,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.059201,
+      "p_adj_fdr": 0.0,
+      "significant_fdr_05": true
+    },
+    {
+      "feature": "TrafficType",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 26.579771,
+      "dof": 19.0,
+      "p_value": 0.114829,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.047064,
+      "p_adj_fdr": 0.162674,
+      "significant_fdr_05": false
+    },
+    {
+      "feature": "Browser",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 14.165505,
+      "dof": 12.0,
+      "p_value": 0.290265,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.034358,
+      "p_adj_fdr": 0.379577,
+      "significant_fdr_05": false
+    },
+    {
+      "feature": "SpecialDay",
+      "feature_type": "numeric",
+      "test": "Mann-Whitney U",
+      "statistic": 9579324.0,
+      "dof": NaN,
+      "p_value": 0.560917,
+      "effect_metric": "Rank-biserial r",
+      "effect_size": 0.004385,
+      "p_adj_fdr": 0.681113,
+      "significant_fdr_05": false
+    },
+    {
+      "feature": "Region",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 5.989785,
+      "dof": 8.0,
+      "p_value": 0.648376,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.022342,
+      "p_adj_fdr": 0.734826,
+      "significant_fdr_05": false
+    },
+    {
+      "feature": "Weekend",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 0.046246,
+      "dof": 1.0,
+      "p_value": 0.829728,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.001963,
+      "p_adj_fdr": 0.881586,
+      "significant_fdr_05": false
+    },
+    {
+      "feature": "OperatingSystems",
+      "feature_type": "categorical",
+      "test": "Chi-square",
+      "statistic": 2.044082,
+      "dof": 7.0,
+      "p_value": 0.95736,
+      "effect_metric": "Cramer's V",
+      "effect_size": 0.013051,
+      "p_adj_fdr": 0.95736,
+      "significant_fdr_05": false
+    }
+  ],
+  "multicollinearity": {
+    "vif_table": [
+      {
+        "feature": "TotalDuration",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": Infinity,
+        "high_collinearity_gt_10": true,
+        "note": "Exact linear combination (Administrative_Duration + Informational_Duration + ProductRelated_Duration)"
+      },
+      {
+        "feature": "TotalPages",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": Infinity,
+        "high_collinearity_gt_10": true,
+        "note": "Exact linear combination (Administrative + Informational + ProductRelated)"
+      },
+      {
+        "feature": "ExitBounceGap",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": Infinity,
+        "high_collinearity_gt_10": true,
+        "note": "Exact linear combination (ExitRates - BounceRates)"
+      },
+      {
+        "feature": "AvgTimePerProductPage",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 118.294,
+        "high_collinearity_gt_10": true,
+        "note": ""
+      },
+      {
+        "feature": "AvgTimePerPage",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 116.316,
+        "high_collinearity_gt_10": true,
+        "note": ""
+      },
+      {
+        "feature": "PageValueXProducts",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 10.358,
+        "high_collinearity_gt_10": true,
+        "note": ""
+      },
+      {
+        "feature": "ProductPageShare",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 8.013,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ProductRelated",
+        "source": "raw",
+        "vif_raw_only": 2.774,
+        "vif_with_engineered": 7.358,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "PageValues",
+        "source": "raw",
+        "vif_raw_only": 1.167,
+        "vif_with_engineered": 6.521,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ProductRelated_Duration",
+        "source": "raw",
+        "vif_raw_only": 1.621,
+        "vif_with_engineered": 6.142,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ProductTimeShare",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 6.092,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ValuePerExit",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 5.439,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ExitRates",
+        "source": "raw",
+        "vif_raw_only": 2.469,
+        "vif_with_engineered": 4.548,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "Administrative",
+        "source": "raw",
+        "vif_raw_only": 1.877,
+        "vif_with_engineered": 4.182,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "Administrative_Duration",
+        "source": "raw",
+        "vif_raw_only": 1.774,
+        "vif_with_engineered": 3.028,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "Informational",
+        "source": "raw",
+        "vif_raw_only": 2.296,
+        "vif_with_engineered": 2.93,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "Informational_Duration",
+        "source": "raw",
+        "vif_raw_only": 2.275,
+        "vif_with_engineered": 2.685,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "ProductExitInteraction",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 2.337,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "BounceRates",
+        "source": "raw",
+        "vif_raw_only": 1.914,
+        "vif_with_engineered": 2.022,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "HasPageValue",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 1.733,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "IsReturning",
+        "source": "engineered",
+        "vif_raw_only": NaN,
+        "vif_with_engineered": 1.01,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "SpecialDay",
+        "source": "raw",
+        "vif_raw_only": 1.001,
+        "vif_with_engineered": 1.002,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      },
+      {
+        "feature": "Weekend",
+        "source": "raw",
+        "vif_raw_only": 1.001,
+        "vif_with_engineered": 1.002,
+        "high_collinearity_gt_10": false,
+        "note": ""
+      }
+    ],
+    "high_corr_pairs_ge_070": [
+      {
+        "feature_a": "ProductRelated_Duration",
+        "feature_b": "TotalDuration",
+        "abs_corr": 0.9975
+      },
+      {
+        "feature_a": "ProductRelated",
+        "feature_b": "TotalPages",
+        "abs_corr": 0.9934
+      },
+      {
+        "feature_a": "AvgTimePerPage",
+        "feature_b": "AvgTimePerProductPage",
+        "abs_corr": 0.9876
+      },
+      {
+        "feature_a": "PageValueXProducts",
+        "feature_b": "ValuePerExit",
+        "abs_corr": 0.88
+      },
+      {
+        "feature_a": "PageValues",
+        "feature_b": "PageValueXProducts",
+        "abs_corr": 0.8723
+      },
+      {
+        "feature_a": "ExitRates",
+        "feature_b": "ExitBounceGap",
+        "abs_corr": 0.8098
+      },
+      {
+        "feature_a": "PageValues",
+        "feature_b": "ValuePerExit",
+        "abs_corr": 0.7854
+      },
+      {
+        "feature_a": "Informational",
+        "feature_b": "Informational_Duration",
+        "abs_corr": 0.7482
+      }
+    ],
+    "redundant_engineered_features": [
+      "TotalDuration",
+      "TotalPages",
+      "ExitBounceGap",
+      "AvgTimePerProductPage",
+      "AvgTimePerPage",
+      "PageValueXProducts"
+    ],
+    "exact_linear_combinations": {
+      "TotalPages": "Administrative + Informational + ProductRelated",
+      "TotalDuration": "Administrative_Duration + Informational_Duration + ProductRelated_Duration",
+      "ExitBounceGap": "ExitRates - BounceRates"
+    }
+  },
+  "temporal_month": {
+    "monthly_table": [
+      {
+        "month": "Feb",
+        "sessions": 377,
+        "session_share": 0.0314,
+        "buyers": 38,
+        "conversion_rate": 0.1008,
+        "ci_low_95": 0.0743,
+        "ci_high_95": 0.1353,
+        "mean_pagevalues": 8.453,
+        "mean_product_pages": 17.07
+      },
+      {
+        "month": "Mar",
+        "sessions": 2112,
+        "session_share": 0.176,
+        "buyers": 293,
+        "conversion_rate": 0.1387,
+        "ci_low_95": 0.1246,
+        "ci_high_95": 0.1541,
+        "mean_pagevalues": 10.804,
+        "mean_product_pages": 18.8
+      },
+      {
+        "month": "May",
+        "sessions": 3554,
+        "session_share": 0.2962,
+        "buyers": 607,
+        "conversion_rate": 0.1708,
+        "ci_low_95": 0.1588,
+        "ci_high_95": 0.1835,
+        "mean_pagevalues": 12.964,
+        "mean_product_pages": 19.93
+      },
+      {
+        "month": "June",
+        "sessions": 598,
+        "session_share": 0.0498,
+        "buyers": 59,
+        "conversion_rate": 0.0987,
+        "ci_low_95": 0.0773,
+        "ci_high_95": 0.1252,
+        "mean_pagevalues": 7.873,
+        "mean_product_pages": 16.75
+      },
+      {
+        "month": "Jul",
+        "sessions": 440,
+        "session_share": 0.0367,
+        "buyers": 55,
+        "conversion_rate": 0.125,
+        "ci_low_95": 0.0973,
+        "ci_high_95": 0.1592,
+        "mean_pagevalues": 9.962,
+        "mean_product_pages": 17.44
+      },
+      {
+        "month": "Aug",
+        "sessions": 530,
+        "session_share": 0.0442,
+        "buyers": 68,
+        "conversion_rate": 0.1283,
+        "ci_low_95": 0.1025,
+        "ci_high_95": 0.1595,
+        "mean_pagevalues": 10.134,
+        "mean_product_pages": 16.71
+      },
+      {
+        "month": "Sep",
+        "sessions": 600,
+        "session_share": 0.05,
+        "buyers": 71,
+        "conversion_rate": 0.1183,
+        "ci_low_95": 0.0949,
+        "ci_high_95": 0.1466,
+        "mean_pagevalues": 10.585,
+        "mean_product_pages": 17.38
+      },
+      {
+        "month": "Oct",
+        "sessions": 718,
+        "session_share": 0.0598,
+        "buyers": 98,
+        "conversion_rate": 0.1365,
+        "ci_low_95": 0.1133,
+        "ci_high_95": 0.1635,
+        "mean_pagevalues": 11.582,
+        "mean_product_pages": 18.11
+      },
+      {
+        "month": "Nov",
+        "sessions": 2235,
+        "session_share": 0.1862,
+        "buyers": 447,
+        "conversion_rate": 0.2,
+        "ci_low_95": 0.1839,
+        "ci_high_95": 0.2171,
+        "mean_pagevalues": 15.088,
+        "mean_product_pages": 24.04
+      },
+      {
+        "month": "Dec",
+        "sessions": 836,
+        "session_share": 0.0697,
+        "buyers": 150,
+        "conversion_rate": 0.1794,
+        "ci_low_95": 0.1549,
+        "ci_high_95": 0.2069,
+        "mean_pagevalues": 14.143,
+        "mean_product_pages": 20.7
+      }
+    ],
+    "missing_months": [
+      "Jan",
+      "Apr"
+    ],
+    "limitation": "Dataset contains Month only with no Year or timestamp; multi-year trends vs single-year campaigns cannot be separated, and Jan/Apr are absent."
+  }
+}

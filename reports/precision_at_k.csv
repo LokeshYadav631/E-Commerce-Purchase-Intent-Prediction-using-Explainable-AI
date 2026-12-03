@@ -1,0 +1,13 @@
+model,top_k_pct,n_sessions,buyers_found,precision_at_k,recall_captured,lift
+Full Model,5,120,113,0.9417,0.2997,5.995
+Early-Session Model,5,120,89,0.7417,0.2361,4.721
+Full Model,10,240,216,0.9,0.5729,5.729
+Early-Session Model,10,240,150,0.625,0.3979,3.979
+Full Model,15,360,289,0.8028,0.7666,5.111
+Early-Session Model,15,360,208,0.5778,0.5517,3.678
+Full Model,20,480,336,0.7,0.8912,4.456
+Early-Session Model,20,480,243,0.5062,0.6446,3.223
+Full Model,30,720,365,0.5069,0.9682,3.227
+Early-Session Model,30,720,287,0.3986,0.7613,2.538
+Full Model,50,1200,377,0.3142,1.0,2.0
+Early-Session Model,50,1200,333,0.2775,0.8833,1.767

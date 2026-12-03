@@ -1,0 +1,9 @@
+progress_pct,pagevalues_available,model,roc_auc,pr_auc,brier
+25,False,Full Model (with PageValues),0.5,0.1571,0.1571
+25,False,Early-Session Model (no PageValues),0.8339,0.5408,0.1308
+50,False,Full Model (with PageValues),0.5,0.1571,0.1571
+50,False,Early-Session Model (no PageValues),0.8402,0.5445,0.1161
+75,True,Full Model (with PageValues),0.9706,0.8503,0.0503
+75,True,Early-Session Model (no PageValues),0.8447,0.5499,0.1013
+100,True,Full Model (with PageValues),0.9728,0.865,0.0471
+100,True,Early-Session Model (no PageValues),0.8496,0.5596,0.0951

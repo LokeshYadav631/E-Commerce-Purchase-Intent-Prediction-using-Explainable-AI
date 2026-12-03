@@ -1,0 +1,459 @@
+{
+  "n_rows_raw": 12000,
+  "n_rows_clean": 12000,
+  "n_duplicates_removed": 0,
+  "total_missing_cells": 0,
+  "missing_by_column": {
+    "Administrative": 0,
+    "Administrative_Duration": 0,
+    "Informational": 0,
+    "Informational_Duration": 0,
+    "ProductRelated": 0,
+    "ProductRelated_Duration": 0,
+    "BounceRates": 0,
+    "ExitRates": 0,
+    "PageValues": 0,
+    "SpecialDay": 0,
+    "Month": 0,
+    "OperatingSystems": 0,
+    "Browser": 0,
+    "Region": 0,
+    "TrafficType": 0,
+    "VisitorType": 0,
+    "Weekend": 0,
+    "Converted": 0
+  },
+  "constant_columns": [],
+  "numeric_outliers": {
+    "Administrative": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 1.0,
+      "median": 2.0,
+      "q3": 3.0,
+      "p99": 6.0,
+      "max": 11.0,
+      "iqr": 2.0,
+      "lower_fence": -2.0,
+      "upper_fence": 6.0,
+      "iqr_outlier_count": 89,
+      "iqr_outlier_pct": 0.74
+    },
+    "Administrative_Duration": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 11.7689,
+      "median": 28.511249999999997,
+      "q3": 56.383875,
+      "p99": 233.80243600000048,
+      "max": 659.468,
+      "iqr": 44.614975,
+      "lower_fence": -55.15356249999999,
+      "upper_fence": 123.3063375,
+      "iqr_outlier_count": 732,
+      "iqr_outlier_pct": 6.1
+    },
+    "Informational": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.0,
+      "median": 0.0,
+      "q3": 1.0,
+      "p99": 3.0,
+      "max": 6.0,
+      "iqr": 1.0,
+      "lower_fence": -1.5,
+      "upper_fence": 2.5,
+      "iqr_outlier_count": 271,
+      "iqr_outlier_pct": 2.26
+    },
+    "Informational_Duration": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.0,
+      "median": 0.0,
+      "q3": 19.933500000000002,
+      "p99": 112.76646900000017,
+      "max": 397.1665,
+      "iqr": 19.933500000000002,
+      "lower_fence": -29.900250000000003,
+      "upper_fence": 49.83375000000001,
+      "iqr_outlier_count": 862,
+      "iqr_outlier_pct": 7.18
+    },
+    "ProductRelated": {
+      "min": 0.0,
+      "p01": 3.0,
+      "q1": 11.0,
+      "median": 17.0,
+      "q3": 25.0,
+      "p99": 66.0,
+      "max": 156.0,
+      "iqr": 14.0,
+      "lower_fence": -10.0,
+      "upper_fence": 46.0,
+      "iqr_outlier_count": 504,
+      "iqr_outlier_pct": 4.2
+    },
+    "ProductRelated_Duration": {
+      "min": 0.0,
+      "p01": 52.706877,
+      "q1": 268.15875,
+      "median": 499.42584999999997,
+      "q3": 902.039425,
+      "p99": 3747.771192000001,
+      "max": 10154.1589,
+      "iqr": 633.8806750000001,
+      "lower_fence": -682.6622625000002,
+      "upper_fence": 1852.8604375000002,
+      "iqr_outlier_count": 771,
+      "iqr_outlier_pct": 6.42
+    },
+    "BounceRates": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.0083065,
+      "median": 0.0200645,
+      "q3": 0.03195075,
+      "p99": 0.060751290000000006,
+      "max": 0.088727,
+      "iqr": 0.02364425,
+      "lower_fence": -0.027159874999999993,
+      "upper_fence": 0.067417125,
+      "iqr_outlier_count": 48,
+      "iqr_outlier_pct": 0.4
+    },
+    "ExitRates": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.03562475,
+      "median": 0.0537575,
+      "q3": 0.0719555,
+      "p99": 0.11613118,
+      "max": 0.158354,
+      "iqr": 0.03633075000000001,
+      "lower_fence": -0.018871375000000017,
+      "upper_fence": 0.126451625,
+      "iqr_outlier_count": 36,
+      "iqr_outlier_pct": 0.3
+    },
+    "PageValues": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.0,
+      "median": 0.0,
+      "q3": 12.91333225,
+      "p99": 126.02552961,
+      "max": 418.113564,
+      "iqr": 12.91333225,
+      "lower_fence": -19.369998375,
+      "upper_fence": 32.283330625000005,
+      "iqr_outlier_count": 1502,
+      "iqr_outlier_pct": 12.52
+    },
+    "SpecialDay": {
+      "min": 0.0,
+      "p01": 0.0,
+      "q1": 0.0,
+      "median": 0.0,
+      "q3": 0.0,
+      "p99": 1.0,
+      "max": 1.0,
+      "iqr": 0.0,
+      "lower_fence": 0.0,
+      "upper_fence": 0.0,
+      "iqr_outlier_count": 1201,
+      "iqr_outlier_pct": 10.01
+    }
+  },
+  "category_frequencies": {
+    "Month": {
+      "May": {
+        "count": 3554,
+        "share": 0.2962
+      },
+      "Nov": {
+        "count": 2235,
+        "share": 0.1862
+      },
+      "Mar": {
+        "count": 2112,
+        "share": 0.176
+      },
+      "Dec": {
+        "count": 836,
+        "share": 0.0697
+      },
+      "Oct": {
+        "count": 718,
+        "share": 0.0598
+      },
+      "Sep": {
+        "count": 600,
+        "share": 0.05
+      },
+      "June": {
+        "count": 598,
+        "share": 0.0498
+      },
+      "Aug": {
+        "count": 530,
+        "share": 0.0442
+      },
+      "Jul": {
+        "count": 440,
+        "share": 0.0367
+      },
+      "Feb": {
+        "count": 377,
+        "share": 0.0314
+      }
+    },
+    "OperatingSystems": {
+      "1": {
+        "count": 4762,
+        "share": 0.3968
+      },
+      "2": {
+        "count": 2991,
+        "share": 0.2492
+      },
+      "3": {
+        "count": 1571,
+        "share": 0.1309
+      },
+      "4": {
+        "count": 1214,
+        "share": 0.1012
+      },
+      "6": {
+        "count": 504,
+        "share": 0.042
+      },
+      "5": {
+        "count": 472,
+        "share": 0.0393
+      },
+      "7": {
+        "count": 244,
+        "share": 0.0203
+      },
+      "8": {
+        "count": 242,
+        "share": 0.0202
+      }
+    },
+    "Browser": {
+      "1": {
+        "count": 5434,
+        "share": 0.4528
+      },
+      "2": {
+        "count": 3463,
+        "share": 0.2886
+      },
+      "3": {
+        "count": 826,
+        "share": 0.0688
+      },
+      "4": {
+        "count": 572,
+        "share": 0.0477
+      },
+      "5": {
+        "count": 351,
+        "share": 0.0292
+      },
+      "6": {
+        "count": 247,
+        "share": 0.0206
+      },
+      "7": {
+        "count": 243,
+        "share": 0.0202
+      },
+      "8": {
+        "count": 241,
+        "share": 0.0201
+      },
+      "9": {
+        "count": 190,
+        "share": 0.0158
+      },
+      "10": {
+        "count": 182,
+        "share": 0.0152
+      },
+      "11": {
+        "count": 131,
+        "share": 0.0109
+      },
+      "13": {
+        "count": 64,
+        "share": 0.0053
+      },
+      "12": {
+        "count": 56,
+        "share": 0.0047
+      }
+    },
+    "Region": {
+      "1": {
+        "count": 3609,
+        "share": 0.3008
+      },
+      "2": {
+        "count": 2115,
+        "share": 0.1762
+      },
+      "3": {
+        "count": 1761,
+        "share": 0.1468
+      },
+      "4": {
+        "count": 1233,
+        "share": 0.1028
+      },
+      "5": {
+        "count": 931,
+        "share": 0.0776
+      },
+      "6": {
+        "count": 781,
+        "share": 0.0651
+      },
+      "7": {
+        "count": 693,
+        "share": 0.0578
+      },
+      "8": {
+        "count": 525,
+        "share": 0.0438
+      },
+      "9": {
+        "count": 352,
+        "share": 0.0293
+      }
+    },
+    "TrafficType": {
+      "7": {
+        "count": 642,
+        "share": 0.0535
+      },
+      "20": {
+        "count": 635,
+        "share": 0.0529
+      },
+      "19": {
+        "count": 625,
+        "share": 0.0521
+      },
+      "18": {
+        "count": 625,
+        "share": 0.0521
+      },
+      "2": {
+        "count": 622,
+        "share": 0.0518
+      },
+      "12": {
+        "count": 615,
+        "share": 0.0512
+      },
+      "1": {
+        "count": 612,
+        "share": 0.051
+      },
+      "15": {
+        "count": 605,
+        "share": 0.0504
+      },
+      "11": {
+        "count": 601,
+        "share": 0.0501
+      },
+      "16": {
+        "count": 597,
+        "share": 0.0498
+      },
+      "3": {
+        "count": 596,
+        "share": 0.0497
+      },
+      "13": {
+        "count": 592,
+        "share": 0.0493
+      },
+      "14": {
+        "count": 590,
+        "share": 0.0492
+      },
+      "8": {
+        "count": 590,
+        "share": 0.0492
+      },
+      "17": {
+        "count": 584,
+        "share": 0.0487
+      },
+      "6": {
+        "count": 581,
+        "share": 0.0484
+      },
+      "5": {
+        "count": 580,
+        "share": 0.0483
+      },
+      "10": {
+        "count": 578,
+        "share": 0.0482
+      },
+      "4": {
+        "count": 567,
+        "share": 0.0472
+      },
+      "9": {
+        "count": 563,
+        "share": 0.0469
+      }
+    },
+    "VisitorType": {
+      "Returning_Visitor": {
+        "count": 10303,
+        "share": 0.8586
+      },
+      "New_Visitor": {
+        "count": 1564,
+        "share": 0.1303
+      },
+      "Other": {
+        "count": 133,
+        "share": 0.0111
+      }
+    },
+    "Weekend": {
+      "0": {
+        "count": 9206,
+        "share": 0.7672
+      },
+      "1": {
+        "count": 2794,
+        "share": 0.2328
+      }
+    }
+  },
+  "rare_categories_lt_1pct": [
+    {
+      "column": "Browser",
+      "category": "13",
+      "count": 64,
+      "pct": 0.533
+    },
+    {
+      "column": "Browser",
+      "category": "12",
+      "count": 56,
+      "pct": 0.467
+    }
+  ]
+}

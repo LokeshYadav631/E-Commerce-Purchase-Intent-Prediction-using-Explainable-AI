@@ -1,0 +1,15 @@
+model,metric,estimate,ci_low_95,ci_high_95
+Full Model,accuracy,0.8971,0.8842,0.9088
+Full Model,precision,0.6128,0.5701,0.6518
+Full Model,recall,0.9363,0.9108,0.9599
+Full Model,f1,0.7408,0.7063,0.7712
+Full Model,roc_auc,0.9728,0.9669,0.9785
+Full Model,pr_auc,0.865,0.8321,0.8978
+Full Model,brier,0.0471,0.0415,0.0531
+Early-Session Model,accuracy,0.8362,0.8208,0.8521
+Early-Session Model,precision,0.4846,0.4364,0.5293
+Early-Session Model,recall,0.6684,0.6211,0.7151
+Early-Session Model,f1,0.5619,0.5196,0.6
+Early-Session Model,roc_auc,0.8496,0.8286,0.8703
+Early-Session Model,pr_auc,0.5596,0.5078,0.6165
+Early-Session Model,brier,0.0951,0.0873,0.1033

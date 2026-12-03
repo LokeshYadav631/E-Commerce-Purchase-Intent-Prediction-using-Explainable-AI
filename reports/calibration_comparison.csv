@@ -1,0 +1,4 @@
+method,oof_pr_auc,oof_roc_auc,oof_brier,oof_log_loss,oof_ece
+uncalibrated,0.84915,0.96858,0.07582,0.23077,0.08478
+sigmoid,0.85066,0.96864,0.05373,0.17399,0.01863
+isotonic,0.85028,0.96842,0.0513,0.16361,0.00391
